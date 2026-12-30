@@ -1,31 +1,3 @@
-<!--
-SYNC IMPACT REPORT (tạm thời, xóa trước khi commit)
-
-Version change: (template chưa điền) → 1.0.0
-Lý do: lần ban hành đầu tiên.
-
-Modified principles: không có (chưa có phiên bản trước).
-
-Added sections:
-- Core Principles: I. TypeScript Strict Mode, II. Bảo mật Electron và IPC,
-  III. Kiến trúc Plugin/Connector
-- Technical Constraints
-- Development Workflow & Quality Gates
-- Governance
-
-Removed sections:
-- Hai slot nguyên tắc 4 và 5 của template: chỉ có ba nguyên tắc được cung cấp.
-
-Điểm được suy ra, cần người duyệt xác nhận:
-- Validate bằng Zod đặt tại Main process (yêu cầu gốc không nêu vị trí).
-- Định nghĩa Connector/Plugin và các quy tắc ranh giới ở Nguyên tắc III.
-- Các quy tắc SHOULD, gồm sandbox, CSP và cô lập lỗi connector.
-- Ngày ratified lấy theo ngày ban hành lần đầu.
-
-Follow-up TODOs:
-- Chưa quyết định có cho nạp plugin của bên thứ ba lúc runtime hay không.
--->
-
 # SignalDesk Constitution
 
 Các từ khóa MUST, MUST NOT, SHOULD và MAY được hiểu theo RFC 2119.
