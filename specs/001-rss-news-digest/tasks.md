@@ -33,12 +33,12 @@ Một package duy nhất: `src/`, `tests/`, `build/` ở gốc repo, theo mục 
 
 **Purpose**: khởi tạo dự án và kiểm chứng các giả định trên Windows 11
 
-- [ ] T001 Tạo `package.json` với phiên bản ghim chính xác theo plan.md, các script nêu trong quickstart.md, `package-lock.json`, và `.gitignore` cho `node_modules/`, `out/`, `dist/`
-- [ ] T002 Cấu hình `electron.vite.config.ts`: preload xuất CommonJS `.cjs` (research.md R1), entry riêng cho worker, plugin React cho Renderer
-- [ ] T003 [P] Tạo `tsconfig.base.json` có `strict: true` cùng `tsconfig.main.json`, `tsconfig.preload.json`, `tsconfig.renderer.json`, `tsconfig.tests.json`; `npm run typecheck` chạy đủ cả bốn
-- [ ] T004 [P] Cấu hình `.oxlintrc.json`: cấm `src/main/core` import `src/main/connectors`, cấm connector import lẫn nhau, cấm `src/renderer` import `electron` và module Node (constitution II, III)
-- [ ] T005 [P] Cấu hình `vitest.config.ts` cho `tests/unit`, `tests/contract`, `tests/integration` và `playwright.config.ts` cho `tests/e2e`
-- [ ] T006 Tạo `.github/workflows/ci.yml` chạy typecheck, lint, test và e2e trên `windows-latest`
+- [X] T001 Tạo `package.json` với phiên bản ghim chính xác theo plan.md, các script nêu trong quickstart.md, `package-lock.json`, và `.gitignore` cho `node_modules/`, `out/`, `dist/`
+- [X] T002 Cấu hình `electron.vite.config.ts`: preload xuất CommonJS `.cjs` (research.md R1), entry riêng cho worker, plugin React cho Renderer
+- [X] T003 [P] Tạo `tsconfig.base.json` có `strict: true` cùng `tsconfig.main.json`, `tsconfig.preload.json`, `tsconfig.renderer.json`, `tsconfig.tests.json`; `npm run typecheck` chạy đủ cả bốn
+- [X] T004 [P] Cấu hình `.oxlintrc.json`: cấm `src/main/core` import `src/main/connectors`, cấm connector import lẫn nhau, cấm `src/renderer` import `electron` và module Node (constitution II, III)
+- [X] T005 [P] Cấu hình `vitest.config.ts` cho `tests/unit`, `tests/contract`, `tests/integration` và `playwright.config.ts` cho `tests/e2e`
+- [X] T006 Tạo `.github/workflows/ci.yml` chạy typecheck, lint, test và e2e trên `windows-latest`
 - [ ] T007 🪟 Kiểm chứng V1: viết `spikes/windows/v1-task.xml` và `spikes/windows/v1-task.ps1` tạo, chạy, xóa task theo contracts/background-run.md; ghi kết quả vào mục "Cần kiểm chứng" của `specs/001-rss-news-digest/research.md`
 - [ ] T008 🪟 Kiểm chứng V2: viết `spikes/windows/v2-claude.ps1` chạy đúng lệnh trong contracts/connectors.md với một bài mẫu; ghi vào `specs/001-rss-news-digest/research.md` việc `structured_output` có được trả về và phiên đăng nhập có được dùng hay không
 - [ ] T009 🪟 Kiểm chứng V3: viết ứng dụng mẫu `spikes/windows/v3-electron/main.ts` giải mã chuỗi bằng `safeStorage` bất đồng bộ và mở cửa sổ ẩn khi được task ở T007 gọi, vẫn đặt `contextIsolation: true` và `nodeIntegration: false` (constitution II); ghi kết quả vào `specs/001-rss-news-digest/research.md`

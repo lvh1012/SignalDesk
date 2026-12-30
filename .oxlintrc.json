@@ -1,0 +1,87 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "react"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": ["out/**", "dist/**", "spikes/**"],
+  // Ranh giới kiến trúc (constitution II, III). Override sau thay toàn bộ cấu hình rule của override trước,
+  // nên mỗi khối phải liệt kê đủ.
+  "overrides": [
+    {
+      // Chỉ src/main/connectors/register.ts được import connector cụ thể (nó dùng đường dẫn "./<tên>").
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(^|/)connectors/(source|content|llm|scheduler)-",
+                "message": "Chỉ connectors/register.ts được import connector cụ thể; nơi khác dùng registry."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/main/core/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "(^|/)connectors(/|$)",
+                "message": "Phần lõi không được import connector (constitution III)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/main/connectors/*/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(\\.\\./)+(source|content|llm|scheduler)-",
+                "message": "Connector không được import connector khác (constitution III)."
+              },
+              {
+                "regex": "(^|/)connectors(/|$)|^(\\.\\./)+register(\\.[jt]s)?$",
+                "message": "Connector không được import connector khác hay điểm đăng ký (constitution III)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // src/shared nằm trong bundle của Renderer và preload sandbox nên chịu cùng quy tắc.
+      "files": ["src/renderer/**", "src/shared/**"],
+      "rules": {
+        "import/no-nodejs-modules": "error",
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^electron($|/)",
+                "message": "Renderer và shared không được import Electron (constitution II)."
+              },
+              {
+                "regex": "^(\\.\\./)+(main|preload)/",
+                "message": "Renderer và shared không được import mã của Main hay Preload (constitution II)."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

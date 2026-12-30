@@ -1,0 +1,45 @@
+{
+  "name": "signaldesk",
+  "productName": "SignalDesk",
+  "version": "0.1.0",
+  "description": "Crawl tin RSS và tóm tắt bằng LLM",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/index.js",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc -p tsconfig.main.json && tsc -p tsconfig.preload.json && tsc -p tsconfig.renderer.json && tsc -p tsconfig.tests.json",
+    "lint": "oxlint --deny-warnings",
+    "test": "vitest run",
+    "test:e2e": "electron-vite build && playwright test --pass-with-no-tests",
+    "dist:win": "electron-vite build && electron-builder --win"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@mozilla/readability": "0.6.0",
+    "fast-xml-parser": "5.12.2",
+    "jsdom": "31.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "oxlint": "1.100.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,19 @@
+node_modules/
+out/
+dist/
+
+# Kết quả test
+coverage/
+test-results/
+playwright-report/
+
+*.log
+*.tsbuildinfo
+.env*
+
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
