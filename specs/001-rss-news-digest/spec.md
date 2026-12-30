@@ -25,6 +25,8 @@
 - Q: Ngôn ngữ đầu ra có cấu hình được không? → A: Có.
 - Q: Crawl tự động có chạy khi ứng dụng đang tắt không? → A: Có.
 - Q: MVP chạy trên hệ điều hành nào? → A: Chỉ Windows 11.
+- Q: Dùng model nào để tóm tắt? → A: Người dùng cấu hình được model và mức effort; mặc định Haiku 5.5, effort
+  high.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -95,6 +97,8 @@ trường bắt buộc của template mặc định và có liên kết về bà
     minh rồi chọn lấy lại, **Then** hệ thống lấy được toàn văn và tạo lại tin ngắn.
 11. **Given** ngôn ngữ đầu ra là tiếng Anh, **When** một bài tiếng Việt được tóm tắt, **Then** tin ngắn
     viết bằng tiếng Anh.
+12. **Given** người dùng chưa đổi cấu hình, **When** một bài được tóm tắt, **Then** hệ thống dùng Haiku 5.5 với
+    effort high; **When** họ chọn model hoặc effort khác, **Then** các tin ngắn tạo sau đó dùng lựa chọn mới.
 
 ---
 
@@ -266,6 +270,9 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
 - **FR-028**: Khi gặp lỗi xác thực hoặc hết credit, hệ thống MUST dừng hàng đợi và nêu nguyên nhân. Hệ
   thống MUST NOT tự đổi phương thức LLM.
 - **FR-029**: Hai phương thức LLM MUST dùng cùng template và cho tin ngắn có cùng cấu trúc.
+- **FR-042**: Người dùng MUST cấu hình được model (Haiku 5.5, Sonnet 5.6 hoặc Opus 5.6) và mức effort (low,
+  medium, high, xhigh hoặc max) dùng để tóm tắt. Mặc định là Haiku 5.5 với effort high. Lựa chọn áp dụng cho cả
+  hai phương thức LLM.
 
 **Template và tin ngắn**
 
@@ -277,8 +284,8 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
 - **FR-033**: Người dùng MUST cấu hình được ngôn ngữ đầu ra của tin ngắn, gồm tiếng Việt (mặc định), tiếng Anh
   hoặc ngôn ngữ khác do người dùng nhập, độc lập với ngôn ngữ bài gốc.
 - **FR-034**: Hệ thống MUST kiểm tra kết quả của LLM theo template trước khi lưu thành tin ngắn.
-- **FR-035**: Thay đổi template hoặc ngôn ngữ đầu ra MUST chỉ áp dụng cho tin ngắn tạo sau đó. Người dùng
-  MUST tạo lại được một tin ngắn cũ theo thiết lập hiện tại và khôi phục được template mặc định.
+- **FR-035**: Thay đổi template, ngôn ngữ đầu ra, model hoặc effort MUST chỉ áp dụng cho tin ngắn tạo sau
+  đó. Người dùng MUST tạo lại được một tin ngắn cũ theo thiết lập hiện tại và khôi phục được template mặc định.
 - **FR-036**: Mỗi tin ngắn MUST hiển thị nguồn, thời điểm đăng và liên kết mở bài gốc trong trình duyệt.
 - **FR-037**: Người dùng MUST xem được danh sách bài từ mới đến cũ, và lọc được theo nguồn và trạng thái.
 
@@ -302,13 +309,13 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
   dung (toàn văn hay feed) và trạng thái tóm tắt. Thuộc về nguồn đầu tiên tìm thấy nó và giữ tên nguồn kể
   cả khi nguồn đã xóa.
 - **Tin ngắn**: kết quả tóm tắt của đúng một bài viết. Gồm nội dung từng trường, cấu trúc template và ngôn
-  ngữ lúc tạo, phương thức LLM đã dùng và thời điểm tạo. Mỗi bài có tối đa một tin ngắn hiện hành.
+  ngữ lúc tạo, phương thức LLM, model và effort đã dùng, và thời điểm tạo. Mỗi bài có tối đa một tin ngắn hiện hành.
 - **Template**: định nghĩa cấu trúc tin ngắn. Gồm hướng dẫn chung và danh sách trường có thứ tự.
 - **Lần crawl**: một lượt chạy thủ công, theo lịch khi ứng dụng mở, hoặc chạy nền. Gồm thời điểm, số bài
   mới, trùng, bỏ qua và lỗi theo nguồn.
 - **Lịch crawl**: trạng thái bật/tắt, chu kỳ và thời điểm chạy kế tiếp.
-- **Cấu hình tóm tắt**: phương thức LLM đang chọn, thông tin xác thực nếu có, ngôn ngữ đầu ra, bật/tắt tự
-  động tóm tắt và số bài tối đa mỗi lần crawl.
+- **Cấu hình tóm tắt**: phương thức LLM, model và effort đang chọn, thông tin xác thực nếu có, ngôn ngữ
+  đầu ra, bật/tắt tự động tóm tắt và số bài tối đa mỗi lần crawl.
 
 ## Success Criteria *(mandatory)*
 
