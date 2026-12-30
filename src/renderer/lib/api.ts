@@ -1,0 +1,22 @@
+// Cầu nối tới Main cho các màn hình.
+
+import type { ErrorCode, ErrorInfo, Result } from '../../shared/result'
+
+export const api = window.signaldesk
+
+export class ApiError extends Error {
+  override readonly name = 'ApiError'
+  readonly code: ErrorCode
+
+  constructor({ code, message }: ErrorInfo) {
+    super(message)
+    this.code = code
+  }
+}
+
+/** Trả về dữ liệu của `Result`, ném `ApiError` khi thất bại. */
+export async function unwrap<T>(pending: Promise<Result<T>>): Promise<T> {
+  const result = await pending
+  if (!result.ok) throw new ApiError(result.error)
+  return result.data
+}

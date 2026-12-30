@@ -25,6 +25,8 @@ Zod 4.6.7, `@anthropic-ai/sdk` 1.25.0, fast-xml-parser 5.12.2, `@mozilla/readabi
 **Build & Types**: electron-builder 26.18.0 (gồm cả đặt fuse), `@types/node` 24.19.5, `@types/react` 19.3.4,
 `@types/react-dom` 19.3.0, `@types/jsdom` 30.0.0
 
+**Styles**: giao diện viết bằng SCSS, biên dịch bằng `sass` 1.109.0. Vite 8.4.6 chỉ nhận Sass 1.x.
+
 **Storage**: SQLite qua `node:sqlite` có sẵn trong Electron, một file trong `userData`. API key mã hóa bằng
 `safeStorage` bất đồng bộ (DPAPI).
 

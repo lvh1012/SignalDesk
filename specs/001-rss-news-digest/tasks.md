@@ -54,21 +54,21 @@ cập nhật research.md và contract liên quan theo phương án dự phòng t
 
 **⚠️ CRITICAL**: chưa bắt đầu user story nào khi phase này chưa xong
 
-- [ ] T010 [P] Định nghĩa `Result`, `ErrorCode` và hàm tạo lỗi theo contracts/ipc.md trong `src/shared/result.ts`
-- [ ] T011 [P] Định nghĩa `ModelId`, `Effort`, `SummaryStopReason` và bảng hằng các model (tên hiển thị, có hỗ trợ `fallbacks` hay không, ghi chú lưu dữ liệu 30 ngày của Opus) trong `src/shared/llm.ts`
-- [ ] T012 [P] Tạo logger ghi file trong `src/main/logging.ts`, che API key và không ghi output thô của Claude Code (FR-038), kèm test `tests/unit/logging.test.ts`
-- [ ] T013 [P] Mở SQLite với WAL và `timeout` trong `src/main/db/connection.ts`, chạy migration theo `PRAGMA user_version` trong `src/main/db/migrate.ts`, kèm test `tests/integration/migrate.test.ts`
-- [ ] T014 [P] Tạo server HTTP cục bộ `tests/fixtures/server.ts` phục vụ feed, trang báo, trang chặn, phản hồi chậm và lỗi theo kịch bản của từng test
-- [ ] T015 Định nghĩa bốn interface connector và các lớp lỗi có kiểu theo contracts/connectors.md trong `src/main/core/ports/index.ts` và `src/main/core/errors.ts` (sau T011)
-- [ ] T016 Hiện thực `src/main/core/registry.ts` và điểm lắp ráp `src/main/connectors/register.ts`, kèm test `tests/unit/registry.test.ts` (sau T015)
-- [ ] T017 Tạo factory cửa sổ duy nhất trong `src/main/security/windows.ts` đặt cứng `contextIsolation`, `nodeIntegration`, `sandbox` và chặn cửa sổ mới, với hai loại: giao diện (chặn mọi điều hướng) và trang ngoài (không preload, chỉ cho điều hướng `http`, `https`)
-- [ ] T018 Phục vụ giao diện qua `app://` kèm CSP trong `src/main/security/app-protocol.ts` (research.md R9)
-- [ ] T019 Viết contract test `tests/contract/ipc-router.test.ts`: input hợp lệ, sai kiểu, thừa trường, sender ngoài `app://`, và lỗi nội bộ không lộ chi tiết
-- [ ] T020 Hiện thực định nghĩa channel trong `src/shared/ipc.ts` và router validate sender, Zod, `Result` trong `src/main/ipc/router.ts` cho tới khi T019 đạt (sau T010)
-- [ ] T021 Tạo `src/preload/index.ts` expose `window.signaldesk` từ định nghĩa channel, chỉ chuyển dữ liệu của sự kiện, và khai báo type trong `src/renderer/signaldesk.d.ts` (sau T020)
-- [ ] T022 Hiện thực `src/main/index.ts`: khóa single-instance, mở database, lắp ráp connector, mở cửa sổ giao diện (sau T013, T016, T017, T018, T020)
-- [ ] T023 Dựng khung giao diện bốn màn hình trong `src/renderer/index.html`, `src/renderer/main.tsx`, `src/renderer/App.tsx`, `src/renderer/styles.css` và hàm gọi IPC `src/renderer/lib/api.ts` (sau T021)
-- [ ] T024 Viết `tests/e2e/launch.spec.ts`: ứng dụng mở được, Renderer không có `require` hay `process`, và lần mở thứ hai đưa cửa sổ đang có lên trước (sau T022, T023)
+- [X] T010 [P] Định nghĩa `Result`, `ErrorCode` và hàm tạo lỗi theo contracts/ipc.md trong `src/shared/result.ts`
+- [X] T011 [P] Định nghĩa `ModelId`, `Effort`, `SummaryStopReason` và bảng hằng các model (tên hiển thị, có hỗ trợ `fallbacks` hay không, ghi chú lưu dữ liệu 30 ngày của Opus) trong `src/shared/llm.ts`
+- [X] T012 [P] Tạo logger ghi file trong `src/main/logging.ts`, che API key và không ghi output thô của Claude Code (FR-038), kèm test `tests/unit/logging.test.ts`
+- [X] T013 [P] Mở SQLite với WAL và `timeout` trong `src/main/db/connection.ts`, chạy migration theo `PRAGMA user_version` trong `src/main/db/migrate.ts`, kèm test `tests/integration/migrate.test.ts`
+- [X] T014 [P] Tạo server HTTP cục bộ `tests/fixtures/server.ts` phục vụ feed, trang báo, trang chặn, phản hồi chậm và lỗi theo kịch bản của từng test
+- [X] T015 Định nghĩa bốn interface connector và các lớp lỗi có kiểu theo contracts/connectors.md trong `src/main/core/ports/index.ts` và `src/main/core/errors.ts` (sau T011)
+- [X] T016 Hiện thực `src/main/core/registry.ts` và điểm lắp ráp `src/main/connectors/register.ts`, kèm test `tests/unit/registry.test.ts` (sau T015)
+- [X] T017 Tạo factory cửa sổ duy nhất trong `src/main/security/windows.ts` đặt cứng `contextIsolation`, `nodeIntegration`, `sandbox` và chặn cửa sổ mới, với hai loại: giao diện (chặn mọi điều hướng) và trang ngoài (không preload, chỉ cho điều hướng `http`, `https`)
+- [X] T018 Phục vụ giao diện qua `app://` kèm CSP trong `src/main/security/app-protocol.ts` (research.md R9)
+- [X] T019 Viết contract test `tests/contract/ipc-router.test.ts`: input hợp lệ, sai kiểu, thừa trường, sender ngoài `app://`, và lỗi nội bộ không lộ chi tiết
+- [X] T020 Hiện thực định nghĩa channel trong `src/shared/ipc.ts` và router validate sender, Zod, `Result` trong `src/main/ipc/router.ts` cho tới khi T019 đạt (sau T010)
+- [X] T021 Tạo `src/preload/index.ts` expose `window.signaldesk` từ định nghĩa channel, chỉ chuyển dữ liệu của sự kiện, và khai báo type trong `src/renderer/signaldesk.d.ts` (sau T020)
+- [X] T022 Hiện thực `src/main/index.ts`: khóa single-instance, mở database, lắp ráp connector, mở cửa sổ giao diện (sau T013, T016, T017, T018, T020)
+- [X] T023 Dựng khung giao diện bốn màn hình trong `src/renderer/index.html`, `src/renderer/main.tsx`, `src/renderer/App.tsx`, `src/renderer/styles.scss` và hàm gọi IPC `src/renderer/lib/api.ts` (sau T021)
+- [X] T024 Viết `tests/e2e/launch.spec.ts`: ứng dụng mở được, Renderer không có `require` hay `process`, và lần mở thứ hai đưa cửa sổ đang có lên trước (sau T022, T023)
 
 **Checkpoint**: ứng dụng trống chạy được, CI xanh, mọi user story có thể bắt đầu
 
