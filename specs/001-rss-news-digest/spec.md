@@ -190,7 +190,8 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
 - **Bài quá dài so với giới hạn của LLM**: nội dung bị cắt bớt và tin ngắn ghi chú việc này.
 - **LLM trả về sai cấu trúc**: hệ thống tự thử lại một lần, sau đó đánh dấu lỗi. Kết quả sai cấu trúc
   không được hiển thị như một tin ngắn hoàn chỉnh.
-- **LLM báo giới hạn tần suất**: hàng đợi tạm dừng rồi tiếp tục, không đánh dấu lỗi hàng loạt.
+- **LLM báo giới hạn tần suất**: hàng đợi tạm dừng rồi tiếp tục, không đánh dấu lỗi hàng loạt. Nếu vẫn bị giới
+  hạn sau tối đa 10 phút chờ, hàng đợi dừng và nêu nguyên nhân.
 - **Việc tóm tắt bị ngắt giữa chừng** (thoát ứng dụng, tắt máy, mất điện): bài dở dang quay về "chưa tóm
   tắt" ở lần chạy sau, bài đã xong được giữ.
 - **Trang gốc trả về trang chặn bot, trang đồng ý cookie hoặc trang lỗi thay vì bài viết**: không được coi
@@ -212,7 +213,8 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
   tồn tại.
 - **FR-003**: Hệ thống MUST yêu cầu xác nhận trước khi xóa nguồn, và MUST giữ lại bài viết cùng tin ngắn
   của nguồn đã xóa.
-- **FR-004**: Mỗi nguồn MUST hiển thị trạng thái bật/tắt, thời điểm crawl gần nhất và lỗi gần nhất nếu có.
+- **FR-004**: Mỗi nguồn MUST hiển thị trạng thái bật/tắt, thời điểm crawl gần nhất, và lỗi hoặc cảnh báo gần
+  nhất nếu có.
 
 **Crawl**
 
@@ -236,12 +238,13 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
   trình duyệt thật, gồm chạy script và giữ cookie phiên của trang đó.
 - **FR-014**: Khi một trang yêu cầu xác minh, người dùng MUST mở được trang đó trong ứng dụng, tự xác minh, và
   yêu cầu lấy lại. Phiên đã xác minh MUST được dùng cho các lần sau tới khi hết hạn.
-- **FR-015**: Hệ thống MUST giãn cách các yêu cầu tới cùng một trang, và MUST tạm ngừng tải từ trang đang liên
-  tục từ chối thay vì thử lại không giới hạn.
+- **FR-015**: Hệ thống MUST giãn cách các yêu cầu tới cùng một website, và MUST tạm ngừng tải từ website đang
+  liên tục từ chối thay vì thử lại không giới hạn.
 - **FR-016**: Hệ thống MUST tách phần nội dung bài viết khỏi menu, quảng cáo và phần phụ, và MUST nhận ra trang
   chặn hoặc trang lỗi để không coi đó là toàn văn.
 - **FR-017**: Mỗi bài MUST cho biết nội dung thô là toàn văn hay nội dung feed, kèm lý do nếu không lấy được
-  toàn văn. Người dùng MUST yêu cầu lấy lại toàn văn được cho từng bài.
+  toàn văn. Người dùng MUST yêu cầu lấy lại toàn văn được cho từng bài. Lấy lại thành công MUST tạo lại tin
+  ngắn; lấy lại thất bại MUST giữ nguyên nội dung và tin ngắn đang có.
 
 **Chống trùng lặp**
 
@@ -267,8 +270,9 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
 - **FR-026**: Trước khi chạy "tóm tắt tất cả", hệ thống MUST cho biết số bài sẽ gửi và yêu cầu xác nhận.
 - **FR-027**: Mỗi bài MUST có một trạng thái: chưa tóm tắt, đang tóm tắt, đã tóm tắt, lỗi hoặc không đủ
   nội dung.
-- **FR-028**: Khi gặp lỗi xác thực hoặc hết credit, hệ thống MUST dừng hàng đợi và nêu nguyên nhân. Hệ
-  thống MUST NOT tự đổi phương thức LLM.
+- **FR-028**: Khi gặp lỗi khiến mọi bài đều thất bại (xác thực, hết credit, phương thức hoặc model không dùng
+  được, giới hạn tần suất kéo dài), hệ thống MUST dừng hàng đợi, nêu nguyên nhân và giữ các bài chưa xử lý ở
+  trạng thái cũ. Hệ thống MUST NOT tự đổi phương thức LLM.
 - **FR-029**: Hai phương thức LLM MUST dùng cùng template và cho tin ngắn có cùng cấu trúc.
 - **FR-042**: Người dùng MUST cấu hình được model (Haiku 5.5, Sonnet 5.6 hoặc Opus 5.6) và mức effort (low,
   medium, high, xhigh hoặc max) dùng để tóm tắt. Mặc định là Haiku 5.5 với effort high. Lựa chọn áp dụng cho cả
@@ -304,7 +308,7 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
 ### Key Entities *(include if feature involves data)*
 
 - **Nguồn RSS**: một feed người dùng theo dõi. Gồm tên, địa chỉ, trạng thái bật/tắt, thời điểm crawl gần
-  nhất và lỗi gần nhất.
+  nhất, lỗi và cảnh báo gần nhất.
 - **Bài viết**: một mục lấy từ nguồn. Gồm GUID, URL gốc, tiêu đề, thời điểm đăng, nội dung thô, loại nội
   dung (toàn văn hay feed) và trạng thái tóm tắt. Thuộc về nguồn đầu tiên tìm thấy nó và giữ tên nguồn kể
   cả khi nguồn đã xóa.
@@ -313,7 +317,7 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
 - **Template**: định nghĩa cấu trúc tin ngắn. Gồm hướng dẫn chung và danh sách trường có thứ tự.
 - **Lần crawl**: một lượt chạy thủ công, theo lịch khi ứng dụng mở, hoặc chạy nền. Gồm thời điểm, số bài
   mới, trùng, bỏ qua và lỗi theo nguồn.
-- **Lịch crawl**: trạng thái bật/tắt, chu kỳ và thời điểm chạy kế tiếp.
+- **Lịch crawl**: trạng thái bật/tắt và chu kỳ.
 - **Cấu hình tóm tắt**: phương thức LLM, model và effort đang chọn, thông tin xác thực nếu có, ngôn ngữ
   đầu ra, bật/tắt tự động tóm tắt và số bài tối đa mỗi lần crawl.
 
@@ -351,6 +355,8 @@ tin ngắn đã có sẵn, với thời điểm crawl nằm trong lúc ứng d�
   nằm ngoài phạm vi.
 - **Số bài tối đa**: là giới hạn chung cho mỗi lần crawl, không tính riêng theo nguồn. Tóm tắt thủ công không
   bị giới hạn này ràng buộc, vì đã có bước xác nhận số bài.
+- **Phạm vi một lần crawl**: kết thúc khi đọc xong các feed. Lấy toàn văn và tóm tắt chạy trong một hàng đợi
+  riêng, nên không chặn lần crawl kế tiếp.
 - **Crawl tự động**: mặc định tắt, chu kỳ gợi ý 60 phút. "Ứng dụng đang tắt" gồm cả thoát hẳn, nhưng không
   gồm khi máy tắt, ngủ hoặc người dùng chưa đăng nhập hệ điều hành.
 - **Hệ điều hành**: MVP chỉ hỗ trợ Windows 11. Windows 10, macOS và Linux nằm ngoài phạm vi.

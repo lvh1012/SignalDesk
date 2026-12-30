@@ -108,8 +108,9 @@ dưới đây, trên Linux.
 | Tình huống | Xử lý |
 |---|---|
 | 401, 403 | Dừng hàng đợi: lỗi xác thực |
+| 404 với model đã chọn | Dừng hàng đợi: model không dùng được, gợi ý đổi model |
 | 402, hoặc 429 có `enforced_spend_limit_reached` | Dừng hàng đợi: hết credit, gợi ý Claude Code |
-| 429 khác, 529, lỗi mạng | SDK tự thử lại; vẫn lỗi thì tạm dừng hàng đợi rồi tiếp tục |
+| 429 khác, 5xx, lỗi mạng | SDK tự thử lại; vẫn lỗi thì chờ theo hạn mức trong [contracts/connectors.md](./contracts/connectors.md), quá hạn mức thì dừng hàng đợi |
 | `schema_enforcement_failed`, `max_tokens`, sai schema | Thử lại một lần, sau đó đánh dấu bài lỗi |
 | `refusal` | Đánh dấu bài lỗi, không thử lại |
 
@@ -139,16 +140,19 @@ nhân trong MVP; phải có xác nhận bằng văn bản của Anthropic trư�
 
 ## R9. Bảo mật Renderer
 
-- **Decision**: giao diện phục vụ qua protocol riêng `app://` thay cho `file://`; CSP `default-src 'self'`; chặn
-  điều hướng và cửa sổ mới; kiểm tra `senderFrame` của mọi IPC; từ chối mọi yêu cầu quyền ở partition
+- **Decision**: giao diện phục vụ qua protocol riêng `app://` thay cho `file://`; CSP `default-src 'self'`; cửa
+  sổ giao diện chặn mọi điều hướng, cửa sổ tải trang ngoài chỉ cho điều hướng `http` và `https`, cả hai chặn cửa sổ mới; kiểm tra `senderFrame` của mọi IPC; từ chối mọi yêu cầu quyền ở partition
   `persist:articles`; chặn tải file xuống; tắt fuse `runAsNode` và `nodeCliInspect` khi đóng gói.
 - **Rationale**: theo hướng dẫn bảo mật chính thức của Electron và Nguyên tắc II.
-- URL bài viết chỉ được là `http` hoặc `https`. Địa chỉ nội bộ bị từ chối, trừ khi feed cũng ở cùng host.
+- URL bài viết chỉ được là `http` hoặc `https`. Địa chỉ nội bộ bị từ chối, trừ khi feed của bài cũng ở cùng host.
+  Dịch vụ nội dung quyết định ngoại lệ vì chỉ nơi đó biết host của feed; partition áp dụng bộ lọc cho mọi request, kể
+  cả sau chuyển hướng.
 
 ## R10. Kiểm thử và đóng gói
 
 - **Decision**: Vitest và Playwright; server HTTP cục bộ giả lập feed, trang báo và trang chặn; connector LLM giả
-  cho test tự động. electron-builder tạo bộ cài NSIS theo người dùng, không cần admin.
+  cho test tự động. electron-builder 26.18.0 tạo bộ cài NSIS theo người dùng, không cần admin, và đặt fuse
+  qua khóa cấu hình `electronFuses` có sẵn.
 - CI chạy trên `windows-latest`. Máy chủ CI không phải Windows 11, nên crawl nền và gỡ cài đặt vẫn cần kiểm
   tra thủ công.
 - Bộ cài chưa ký số sẽ bị SmartScreen cảnh báo. Ký số nằm ngoài phạm vi MVP.

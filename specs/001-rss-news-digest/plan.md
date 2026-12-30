@@ -22,6 +22,9 @@ Máy phát triển dùng Node 26 LTS.
 **Primary Dependencies**: Electron 45.8.3, Vite 8.4.6, electron-vite 6.0.0, `@vitejs/plugin-react` 6.4.0,
 Zod 4.6.7, `@anthropic-ai/sdk` 1.25.0, fast-xml-parser 5.12.2, `@mozilla/readability` 0.6.0, jsdom 31.3.0
 
+**Build & Types**: electron-builder 26.18.0 (gồm cả đặt fuse), `@types/node` 24.19.5, `@types/react` 19.3.4,
+`@types/react-dom` 19.3.0, `@types/jsdom` 30.0.0
+
 **Storage**: SQLite qua `node:sqlite` có sẵn trong Electron, một file trong `userData`. API key mã hóa bằng
 `safeStorage` bất đồng bộ (DPAPI).
 
@@ -32,7 +35,8 @@ Zod 4.6.7, `@anthropic-ai/sdk` 1.25.0, fast-xml-parser 5.12.2, `@mozilla/readabi
 
 **Project Type**: desktop-app
 
-**Performance Goals**: 20 nguồn trong 60 giây (SC-002); giao diện phản hồi dưới 1 giây khi đang crawl (SC-007)
+**Performance Goals**: 20 nguồn trong 60 giây (SC-002); giao diện phản hồi dưới 1 giây khi đang crawl và
+tóm tắt (SC-007)
 
 **Constraints**: chạy khi ứng dụng đã thoát; không cần quyền admin; một tiến trình ghi dữ liệu; nội dung bên
 ngoài không đáng tin
@@ -49,7 +53,7 @@ bộ công cụ này chỉ Node.js có kênh LTS; xem R1 trong research.
 | Nguyên tắc | Cách tuân thủ | Trước Phase 0 | Sau Phase 1 |
 |---|---|---|---|
 | I. TypeScript Strict | Ba `tsconfig` (main, preload, renderer) kế thừa `tsconfig.base.json` có `strict: true`. `npm run typecheck` chạy cả ba. | PASS | PASS |
-| II. Electron và IPC | Cả ba loại cửa sổ (giao diện, tải trang ẩn, xác minh) tạo qua một factory đặt cứng `contextIsolation`, `nodeIntegration`, `sandbox`. Mỗi channel có schema Zod, validate ở Main. Cửa sổ tải trang ngoài không có preload. Xem [contracts/ipc.md](./contracts/ipc.md). | PASS | PASS |
+| II. Electron và IPC | Cả ba loại cửa sổ (giao diện, tải trang ẩn, xác minh) tạo qua một factory đặt cứng `contextIsolation`, `nodeIntegration`, `sandbox`. Factory có hai loại: giao diện (chặn mọi điều hướng) và trang ngoài (chỉ cho `http`, `https`). Mỗi channel có schema Zod, validate ở Main. Cửa sổ tải trang ngoài không có preload. Xem [contracts/ipc.md](./contracts/ipc.md). | PASS | PASS |
 | III. Plugin/Connector | Bốn interface ở `src/main/core/ports`. Chỉ `src/main/connectors/register.ts` import connector cụ thể. Lint chặn `core` import `connectors` và connector import lẫn nhau. Xem [contracts/connectors.md](./contracts/connectors.md). | PASS | PASS |
 | Technical Constraints | Zod là thư viện validate duy nhất; Renderer không import Node hoặc Electron, có lint chặn. | PASS | PASS |
 
@@ -72,6 +76,7 @@ specs/001-rss-news-digest/
 │   ├── summary-output.md
 │   └── background-run.md
 ├── checklists/requirements.md
+├── validation.md         # kết quả đo và kiểm tra trên Windows 11, tạo khi triển khai
 └── tasks.md              # do /speckit-tasks tạo
 ```
 
@@ -81,7 +86,9 @@ specs/001-rss-news-digest/
 src/
 ├── shared/                     # Schema Zod và type dùng chung cho cả ba phần
 ├── main/
-│   ├── index.ts                # Khởi động, single-instance, chọn chế độ giao diện hoặc nền
+│   ├── index.ts                # Khởi động, single-instance, lắp ráp dịch vụ
+│   ├── app-lifecycle.ts        # Chế độ giao diện hoặc nền, đóng cửa sổ, thoát
+│   ├── logging.ts
 │   ├── core/
 │   │   ├── ports/              # Interface connector
 │   │   ├── registry.ts
@@ -109,9 +116,12 @@ tests/
 ├── unit/
 ├── contract/
 ├── integration/
-└── e2e/
+├── e2e/
+└── manual/                     # Đo chất lượng và chống chỉ dẫn độc hại với LLM thật
 
 build/installer.nsh             # Gỡ task nền khi gỡ ứng dụng
+electron-builder.yml
+spikes/windows/                 # Kiểm chứng V1–V3, xóa khi hoàn thiện
 ```
 
 **Structure Decision**: một package duy nhất theo bố cục chuẩn của electron-vite. Ranh giới giữa lõi và

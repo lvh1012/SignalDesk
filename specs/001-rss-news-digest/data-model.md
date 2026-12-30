@@ -12,6 +12,7 @@ Lưu trong SQLite. Thời gian là số mili giây UTC. Khóa chính là số ng
 | `enabled` | boolean | mặc định bật |
 | `last_crawled_at` | integer, null | |
 | `last_error` | text, null | xóa khi crawl thành công |
+| `last_warning` | text, null | feed đọc được nhưng sai định dạng một phần; xóa khi lần crawl sau không còn cảnh báo |
 | `deleted_at` | integer, null | xóa mềm |
 
 Xóa nguồn chỉ đặt `deleted_at`, để bài viết giữ tên nguồn và khóa chống trùng. Thêm lại cùng địa chỉ sẽ khôi
@@ -49,10 +50,14 @@ pending ──► summarizing ──► summarized
    ▲             │  │
    │             │  └─────► insufficient   (nội dung dưới 200 ký tự)
    │             └────────► failed
-   └── thử lại, tạo lại, lấy lại toàn văn, hoặc khởi động sau khi bị ngắt
+   └── thử lại, hàng đợi bị dừng, hoặc khởi động sau khi bị ngắt (bài chưa có tin ngắn)
 ```
 
-- Dừng hàng đợi vì xác thực hoặc hết credit đưa bài đang xử lý về `pending`, không phải `failed`.
+- `pending` chỉ dành cho bài chưa có tin ngắn. Bài đã có tin ngắn đi thẳng từ `summarized` sang `summarizing` khi
+  tạo lại, và về lại `summarized` nếu bị dừng, bị ngắt hoặc thất bại.
+- Hàng đợi dừng vì bất kỳ lý do nào đưa bài đang xử lý về trạng thái trước đó, không phải `failed`.
+- Lấy lại toàn văn thành công thì cập nhật `full_content`, xóa `content_failure` và tạo lại tin ngắn. Thất bại thì chỉ
+  cập nhật `content_failure`, giữ nguyên nội dung và trạng thái.
 - Khi khởi động, mọi bài `summarizing` về lại `pending`, hoặc `summarized` nếu đã có tin ngắn.
 - Tạo lại thất bại giữ tin ngắn cũ và trạng thái `summarized`, kèm `status_reason`.
 
@@ -63,7 +68,7 @@ pending ──► summarizing ──► summarized
 | `article_id` | integer | khóa chính; mỗi bài một tin ngắn |
 | `fields` | JSON | mảng `{ label, kind, value }` theo thứ tự template lúc tạo |
 | `language` | text | |
-| `method` | text | `anthropic-api` hoặc `claude-code` |
+| `method` | text | `id` của connector LLM đã dùng |
 | `model` | text | model thực tế đã trả lời |
 | `effort` | text | |
 | `content_kind` | text | `full` hoặc `feed` |
@@ -84,13 +89,14 @@ pending ──► summarizing ──► summarized
 | `fields[].kind` | `paragraph` hoặc `list` |
 | `fields[].required` | ít nhất một trường bắt buộc |
 
-Template mặc định: Tiêu đề, Tóm tắt (2–3 câu), Điểm chính (danh sách 3–5 ý), Chủ đề (danh sách).
+Template mặc định: Tiêu đề, Tóm tắt (2–3 câu), Điểm chính (danh sách 3–5 ý), Chủ đề (danh sách). Hướng dẫn chung
+mặc định yêu cầu toàn bộ tin ngắn không quá 200 từ (SC-006).
 
 ## Settings (`settings`: `key`, `value` JSON)
 
 | Khóa | Giá trị | Mặc định |
 |---|---|---|
-| `llm.method` | `anthropic-api`, `claude-code` hoặc null | null |
+| `llm.method` | `id` của một connector LLM có trong registry, hoặc null | null; tự đặt khi lưu API key đầu tiên |
 | `llm.model` | `claude-haiku-5-5`, `claude-sonnet-5-6` hoặc `claude-opus-5-6` | `claude-haiku-5-5` |
 | `llm.effort` | `low`, `medium`, `high`, `xhigh` hoặc `max` | `high` |
 | `summary.auto` | boolean | true |
@@ -112,7 +118,10 @@ nằm trong `settings` và không bao giờ gửi sang Renderer.
 | `started_at`, `finished_at` | integer | |
 | `new_count`, `duplicate_count`, `skipped_count` | integer | |
 | `source_errors` | JSON | mảng `{ sourceId, sourceName, code, message }` |
-| `summary_stop_reason` | text, null | `auth`, `billing`, `llm_not_ready` |
+| `summary_stop_reason` | text, null | `SummaryStopReason` trong [contracts/connectors.md](./contracts/connectors.md) |
+
+Một lần crawl là `completed` khi đọc xong các feed. `summary_stop_reason` được ghi sau đó nếu hàng đợi tóm tắt của lần
+crawl này bị dừng.
 
 Khi khởi động, bản ghi `running` còn sót chuyển thành `interrupted`. Giữ 200 lần gần nhất.
 

@@ -16,9 +16,14 @@ interface ContentConnector extends Connector {
   readonly kind: 'content'
   /** Thứ tự thử, số nhỏ chạy trước. */
   readonly order: number
-  fetchHtml(url: string, signal: AbortSignal): Promise<ContentResult>
+  fetchHtml(request: ContentRequest, signal: AbortSignal): Promise<ContentResult>
   /** Mở trang để người dùng tự xác minh; hoàn tất khi họ đóng cửa sổ. Chỉ `browser` hỗ trợ. */
-  verifyInteractively?(url: string): Promise<void>
+  verifyInteractively?(request: ContentRequest): Promise<void>
+}
+interface ContentRequest {
+  url: string
+  /** Host nội bộ được phép, chỉ có khi feed của bài cũng ở host đó. */
+  allowedPrivateHost: string | null
 }
 type ContentResult =
   | { ok: true; html: string; finalUrl: string }
@@ -26,6 +31,9 @@ type ContentResult =
 
 interface LlmConnector extends Connector {
   readonly kind: 'llm'
+  readonly displayName: string
+  /** Phương thức dùng API key; được chọn tự động khi người dùng lưu key đầu tiên. */
+  readonly usesApiKey: boolean
   /** Ném LlmError nếu chưa sẵn sàng, gồm cả khi tài khoản không dùng được model này. */
   checkReady(model: ModelId, signal: AbortSignal): Promise<void>
   generate(request: LlmRequest, signal: AbortSignal): Promise<LlmResponse>
@@ -50,11 +58,29 @@ interface SchedulerConnector extends Connector {
 ## Quy tắc
 
 - Connector ném lỗi có kiểu. `LlmError.code` là một trong `auth`, `billing`, `rate_limited`, `unavailable`,
-  `invalid_output`, `refused`, `model_unavailable`, `not_installed`, `not_logged_in`.
+  `invalid_output`, `refused`, `model_unavailable`, `not_installed`, `not_logged_in`, `unsupported_version`. Lỗi
+  `rate_limited` và `unavailable` có thể kèm `retryAfterMs`.
 - `output` là `unknown`; lõi kiểm tra bằng Zod, connector không tự coi là hợp lệ.
 - Mọi thao tác dừng được qua `AbortSignal`.
-- Lỗi của một connector không làm dừng nguồn hoặc bài khác, trừ `auth` và `billing` dừng hàng đợi tóm tắt.
-- Thêm connector: tạo thư mục mới và thêm một dòng trong `register.ts`.
+- Lỗi của một connector không làm dừng nguồn hoặc bài khác, trừ các lỗi LLM dừng hàng đợi nêu dưới đây.
+- Thêm connector: tạo thư mục mới và thêm một dòng trong `register.ts`. Lõi, settings và giao diện lấy danh sách phương
+  thức LLM từ registry, không khai báo cứng `id` nào.
+- Danh sách model là của riêng Anthropic, vì spec chỉ hỗ trợ nhà cung cấp này (FR-021).
+
+## Lỗi LLM và hàng đợi
+
+| `LlmError.code` | Hàng đợi | Bài đang xử lý |
+|---|---|---|
+| `auth`, `billing`, `model_unavailable`, `not_installed`, `not_logged_in`, `unsupported_version` | dừng ngay | về trạng thái trước đó |
+| `rate_limited`, `unavailable` | chờ rồi thử lại; quá hạn mức chờ thì dừng | về trạng thái trước đó |
+| `invalid_output` | chạy tiếp | thử lại một lần, sau đó `failed` |
+| `refused` | chạy tiếp | `failed` |
+
+**Hạn mức chờ**: dùng `retryAfterMs` nếu có, nếu không thì 1, 2 rồi 4 phút. Tổng thời gian chờ liên tiếp tối đa 10
+phút; `retryAfterMs` dài hơn phần còn lại thì dừng ngay. Một bài thành công đặt lại bộ đếm. Quy tắc giống nhau khi chạy
+nền và khi mở giao diện.
+
+`SummaryStopReason` gồm mọi mã dừng hàng đợi ở bảng trên và `not_configured` khi chưa chọn phương thức LLM.
 
 ## Hiện thực trong MVP
 

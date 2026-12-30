@@ -9,16 +9,25 @@
 
 Mã thoát của chế độ nền: `0` hoàn tất, kể cả khi có nguồn lỗi; `1` lỗi không chạy được.
 
+## Crawl và tóm tắt là hai việc tách biệt
+
+- **Crawl** giữ khóa từ lúc bắt đầu tới khi đọc xong các feed, rồi nhả khóa.
+- **Tóm tắt** gồm lấy toàn văn và gọi LLM, chạy trong một hàng đợi duy nhất. Lần crawl mới chỉ thêm bài vào hàng đợi
+  này, không chờ nó xong.
+- Mỗi bài trong hàng đợi mang nguồn gốc `scheduled` (từ crawl theo lịch) hoặc `manual` (mọi trường hợp khác).
+- Tiến trình nền thoát khi không còn crawl đang chạy và hàng đợi đã rỗng hoặc đã dừng.
+
 ## Khi đã có tiến trình đang chạy
 
 | Đang chạy | Lệnh mới | Kết quả |
 |---|---|---|
 | Giao diện | `--background-crawl` | Tiến trình đang chạy thực hiện crawl theo lịch; lệnh mới thoát ngay |
 | Crawl nền | mở ứng dụng | Tiến trình nền mở cửa sổ và hiển thị tiến độ |
-| Bất kỳ lần crawl nào | yêu cầu crawl khác | Bỏ qua; crawl thủ công trả `CRAWL_RUNNING` |
+| Crawl đang đọc feed | yêu cầu crawl khác | Bỏ qua; crawl thủ công trả `CRAWL_RUNNING` |
+| Chỉ còn hàng đợi tóm tắt | yêu cầu crawl khác | Crawl bình thường; bài mới nối vào hàng đợi |
 
-- Đóng cửa sổ khi đang crawl theo lịch: việc crawl chạy tiếp rồi tiến trình thoát.
-- Đóng cửa sổ khi đang crawl thủ công: dừng, bài dở dang về `pending`.
+- Đóng cửa sổ khi có việc `scheduled`: crawl theo lịch và các bài `scheduled` chạy tiếp rồi tiến trình thoát.
+- Đóng cửa sổ khi có việc `manual`: crawl thủ công và các bài `manual` dừng ngay; bài dở dang về trạng thái trước đó.
 - Chế độ nền không bao giờ mở cửa sổ xác minh hay hộp thoại. Lỗi được ghi vào `crawl_runs`.
 - Nếu `schedule.enabled` là false khi được gọi, tiến trình gỡ task và thoát.
 
@@ -34,7 +43,7 @@ cần thiết vì `schtasks` không có cờ cho một số thiết lập dướ
 | `RunLevel` | `LeastPrivilege` | không cần admin |
 | `StartWhenAvailable` | true | chạy sau khi lỡ lịch, trễ khoảng 10 phút |
 | `MultipleInstancesPolicy` | `Parallel` | tiến trình nền có thể đã trở thành giao diện đang mở; `IgnoreNew` sẽ chặn các lần sau |
-| `ExecutionTimeLimit` | `PT0S` | không bị dừng khi tiến trình trở thành giao diện |
+| `ExecutionTimeLimit` | `PT0S` | không bị dừng khi tiến trình trở thành giao diện; thời gian chạy nền được giới hạn bởi hạn mức chờ và timeout của connector |
 | `DisallowStartIfOnBatteries`, `StopIfGoingOnBatteries` | false | vẫn chạy trên laptop dùng pin |
 | `WakeToRun` | false | không đánh thức máy |
 
