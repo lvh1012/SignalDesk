@@ -166,3 +166,29 @@ nhân trong MVP; phải có xác nhận bằng văn bản của Anthropic trư�
 | V1 | Tài khoản thường tạo, chạy và xóa được task bằng XML mà không cần admin. Tài liệu Microsoft có đoạn nói chỉ Administrators mới lập lịch được. | Dùng mục khởi động cùng Windows (`setLoginItemSettings`) với tiến trình nền thường trú |
 | V2 | `claude -p` trả `structured_output` khi tắt hết công cụ, và vẫn dùng đăng nhập thuê bao với bộ cờ cách ly đã chọn | Bỏ `--json-schema`, yêu cầu JSON trong prompt rồi kiểm tra bằng Zod |
 | V3 | Tiến trình do Task Scheduler gọi giải mã được API key và mở được cửa sổ ẩn | Crawl nền chỉ dùng bước tải đơn giản, hoặc hoãn tóm tắt tới khi mở ứng dụng |
+
+### Kết quả (2026-12-31)
+
+Cả ba giả định **đúng**, không cần phương án dự phòng. Máy thử: Windows 11 Enterprise 10.0.28000, tài khoản không
+thuộc nhóm Administrators, người dùng đang đăng nhập. Script nằm ở `spikes/windows/`.
+
+**V1 — đạt.** `schtasks /create /xml`, `/run` và `/delete` đều thành công mà không cần admin, kể cả tạo folder
+`SignalDesk\`. Trigger theo thời gian tự nổ đúng giờ. Các thiết lập trong
+[contracts/background-run.md](./contracts/background-run.md) được giữ nguyên.
+
+**V2 — đạt.** Claude Code 2.1.358, `claude-haiku-5-5`, effort `high`, đã bỏ ba biến credential. Exit code 0,
+`is_error: false`, `structured_output` đủ các trường của schema, `authMethod` là `claude.ai`, thư mục làm việc vẫn
+rỗng sau khi chạy. `num_turns` là 2; mất 3,5 giây. Máy không có managed settings.
+
+**V3 — đạt.** Tiến trình do task gọi giải mã được chuỗi mã hóa bằng `safeStorage.encryptStringAsync` và mở được
+cửa sổ ẩn có chạy script, với `contextIsolation: true`, `nodeIntegration: false`. Thử bằng `electron.exe` 45.8.3
+chưa đóng gói; bản đóng gói và trường hợp ngủ máy kiểm tra ở T097.
+
+**Phát hiện khi thử, cần tính đến khi hiện thực:**
+
+- `app.exit()` không ghi file `Local State`. Gọi ngay sau lần mã hóa đầu tiên thì khóa của `safeStorage` bị mất và
+  không giải mã lại được. Thoát bằng `app.quit()` sau khi đã ghi dữ liệu (T055, T091).
+- Task mặc định có `Priority` 7 nên tiến trình chạy ở mức below normal, kể cả khi sau đó nó mở giao diện. Contract
+  chưa quy định `Priority`; quyết định ở T090.
+- `claude --help` không liệt kê `--system-prompt-file` dù cờ này chạy được, nên không dùng output của `--help` để
+  kết luận thiếu cờ này (T079).
