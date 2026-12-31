@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Feed hỏng một phần</title>
+  <item><title>Bài đọc được</title><link>https://example.com/ok</link></item>
+  <item><title>Bài bị cắt ngang</title><link>https://example.com/broken</link>

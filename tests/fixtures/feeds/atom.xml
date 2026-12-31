@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title type="text">Bản tin Đám Mây</title>
+  <entry>
+    <id>urn:cloud:1</id>
+    <title type="html">Giá lưu trữ &amp;amp; phí đọc</title>
+    <link rel="self" href="https://cloud.example.com/api/1"/>
+    <link rel="alternate" href="/tin/1"/>
+    <published>2026-12-30T07:45:00Z</published>
+    <updated>2026-12-30T09:00:00Z</updated>
+    <summary type="html">&lt;p&gt;Tóm lược&lt;/p&gt;</summary>
+    <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Một <b>hai</b> ba.</p><p>Bốn.</p></div></content>
+  </entry>
+  <entry>
+    <id>urn:cloud:2</id>
+    <title>Thẻ &lt;template&gt; trong HTML</title>
+    <link href="https://cloud.example.com/tin/2"/>
+    <updated>2026-12-29T22:40:00Z</updated>
+    <summary>Dùng &lt;template&gt; &amp; slot.</summary>
+  </entry>
+</feed>

@@ -1,6 +1,7 @@
 // Nơi duy nhất tạo cửa sổ (constitution II).
 
 import { BrowserWindow, type WebContents, type WebPreferences } from 'electron'
+import { isWebUrl } from '../../shared/url'
 
 const SECURE_PREFERENCES = {
   contextIsolation: true,
@@ -19,11 +20,6 @@ interface Navigation {
   url: string
   isMainFrame: boolean
   preventDefault(): void
-}
-
-export function isWebUrl(url: string): boolean {
-  const protocol = URL.parse(url)?.protocol
-  return protocol === 'http:' || protocol === 'https:'
 }
 
 function restrict(contents: WebContents, isAllowed: (navigation: Navigation) => boolean): void {

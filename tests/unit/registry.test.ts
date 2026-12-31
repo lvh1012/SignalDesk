@@ -47,7 +47,9 @@ describe('ConnectorRegistry', () => {
     expect(() => registry.register(llm('rss'))).not.toThrow()
   })
 
-  it('điểm lắp ráp chạy được với registry trống', () => {
-    expect(() => registerConnectors(new ConnectorRegistry())).not.toThrow()
+  it('điểm lắp ráp đăng ký connector rss', () => {
+    const registry = new ConnectorRegistry()
+    registerConnectors(registry)
+    expect(registry.list('source').map((item) => item.id)).toEqual(['rss'])
   })
 })

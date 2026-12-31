@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { ArticlesPage } from './features/articles/ArticlesPage'
+import { SourcesPage } from './features/sources/SourcesPage'
 
 const SCREENS = [
   { id: 'articles', label: 'Tin' },
@@ -15,6 +17,7 @@ export function App() {
   return (
     <div className="app">
       <nav className="sidebar" aria-label="Màn hình chính">
+        <div className="brand">SignalDesk</div>
         <ul>
           {SCREENS.map((item) => (
             <li key={item.id}>
@@ -29,10 +32,16 @@ export function App() {
           ))}
         </ul>
       </nav>
-      <main>
-        <h1>{screen.label}</h1>
-        <p className="muted">Chưa có nội dung.</p>
-      </main>
+      {screen.id === 'articles' ? (
+        <ArticlesPage onShowSources={() => setScreen(SCREENS[1])} />
+      ) : screen.id === 'sources' ? (
+        <SourcesPage />
+      ) : (
+        <main className="placeholder">
+          <h1>{screen.label}</h1>
+          <p className="muted">Chưa có nội dung.</p>
+        </main>
+      )}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createExternalWindow, createUiWindow, isWebUrl } from '../../src/main/security/windows'
+import { createExternalWindow, createUiWindow } from '../../src/main/security/windows'
+import { isWebUrl } from '../../src/shared/url'
 
 vi.mock('electron', () => {
   class FakeContents {
