@@ -1,12 +1,16 @@
-// Màn hình Cài đặt: API key, model và tóm tắt tự động (FR-022 đến FR-024, FR-033, FR-040, FR-042).
+// Màn hình Cài đặt: phương thức LLM, API key, model và tóm tắt tự động
+// (FR-021 đến FR-024, FR-033, FR-040, FR-042).
 
 import { useEffect, useState, type FocusEvent } from 'react'
 import { EFFORTS, MODEL_IDS, MODELS } from '../../../shared/llm'
 import type { Settings, SettingsView } from '../../../shared/settings'
 import { api, errorMessage, unwrap } from '../../lib/api'
 
+type Method = { id: string; displayName: string; usesApiKey: boolean }
+
 export function SettingsPage() {
   const [settings, setSettings] = useState<SettingsView | null>(null)
+  const [methods, setMethods] = useState<Method[]>([])
   const [apiKey, setApiKey] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -16,6 +20,7 @@ export function SettingsPage() {
 
   useEffect(() => {
     unwrap(api.settings.get()).then(setSettings, report)
+    unwrap(api.llm.listMethods()).then(setMethods, report)
   }, [])
 
   async function act(action: () => Promise<string | null>) {
@@ -59,6 +64,7 @@ export function SettingsPage() {
   }
 
   const method = settings['llm.method']
+  const selected = methods.find((candidate) => candidate.id === method)
   const model = MODELS[settings['llm.model']]
 
   return (
@@ -73,12 +79,53 @@ export function SettingsPage() {
         {testing ? 'Đang kiểm tra kết nối…' : notice}
       </p>
 
-      <section aria-labelledby="key-heading">
-        <h2 id="key-heading">Anthropic API key</h2>
+      <section aria-labelledby="method-heading">
+        <h2 id="method-heading">Phương thức tóm tắt</h2>
         <p className="muted">
           Khi tóm tắt, tiêu đề, tên nguồn, thời điểm đăng và nội dung bài viết được gửi tới
           Anthropic.
         </p>
+        <label>
+          Phương thức LLM
+          <select
+            value={method ?? ''}
+            onChange={(event) => save({ 'llm.method': event.target.value || null })}
+          >
+            <option value="">Chưa chọn</option>
+            {methods.map(({ id, displayName }) => (
+              <option key={id} value={id}>
+                {displayName}
+              </option>
+            ))}
+          </select>
+        </label>
+        {selected && !selected.usesApiKey && (
+          <p className="muted">
+            Cần cài Claude Code bản native (claude.exe) trên máy này, rồi đăng nhập bằng lệnh{' '}
+            <code>claude auth login</code>. Bấm “Kiểm tra kết nối” để xác nhận.
+          </p>
+        )}
+        <div className="actions">
+          <button
+            type="button"
+            className="button"
+            disabled={!method || testing}
+            onClick={() => {
+              if (!method) return
+              setTesting(true)
+              void act(async () => {
+                await unwrap(api.llm.testConnection({ method }))
+                return 'Kết nối được.'
+              }).finally(() => setTesting(false))
+            }}
+          >
+            Kiểm tra kết nối
+          </button>
+        </div>
+      </section>
+
+      <section aria-labelledby="key-heading">
+        <h2 id="key-heading">Anthropic API key</h2>
         <p>
           {!settings.hasApiKey
             ? 'Chưa có API key.'
@@ -112,21 +159,6 @@ export function SettingsPage() {
           <div className="actions">
             <button type="submit" className="button primary">
               Lưu key
-            </button>
-            <button
-              type="button"
-              className="button"
-              disabled={!method || testing}
-              onClick={() => {
-                if (!method) return
-                setTesting(true)
-                void act(async () => {
-                  await unwrap(api.llm.testConnection({ method }))
-                  return 'Kết nối được.'
-                }).finally(() => setTesting(false))
-              }}
-            >
-              Kiểm tra kết nối
             </button>
             <button
               type="button"

@@ -48,7 +48,7 @@ describe('ConnectorRegistry', () => {
     expect(() => registry.register(llm('rss'))).not.toThrow()
   })
 
-  it('điểm lắp ráp đăng ký connector của US1 và US2', () => {
+  it('điểm lắp ráp đăng ký connector của US1 đến US3', () => {
     const registry = new ConnectorRegistry()
     registerConnectors(registry, {
       fetch: async () => new Response(),
@@ -57,6 +57,6 @@ describe('ConnectorRegistry', () => {
     })
     expect(registry.list('source').map((item) => item.id)).toEqual(['rss'])
     expect(registry.list('content').map((item) => item.id)).toEqual(['http', 'browser'])
-    expect(registry.list('llm').map((item) => item.id)).toEqual(['anthropic-api'])
+    expect(registry.list('llm').map((item) => item.id)).toEqual(['anthropic-api', 'claude-code'])
   })
 })

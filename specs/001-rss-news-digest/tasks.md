@@ -169,15 +169,15 @@ hại không gây đọc file hay chạy lệnh. Quickstart kịch bản 3.
 
 ### Tests for User Story 3
 
-- [ ] T075 [P] [US3] Tạo chương trình giả lập `tests/fixtures/fake-claude.mjs` ghi lại tham số, biến môi trường, thư mục làm việc và stdin, trả các kết quả thành công, `is_error`, chưa đăng nhập, treo
-- [ ] T076 [US3] Integration test trong `tests/integration/llm-claude-code.test.ts`: đủ cờ cách ly, không có ba biến credential, thư mục tạm rỗng, xét `is_error` trước, timeout diệt tiến trình, phiên bản thiếu cờ trả `unsupported_version`, output thô không vào log (sau T075)
+- [X] T075 [P] [US3] Tạo chương trình giả lập `tests/fixtures/fake-claude.mjs` ghi lại tham số, biến môi trường, thư mục làm việc và stdin, trả các kết quả thành công, `is_error`, chưa đăng nhập, treo
+- [X] T076 [US3] Integration test trong `tests/integration/llm-claude-code.test.ts`: đủ cờ cách ly, không có ba biến credential, thư mục tạm rỗng, xét `is_error` trước, timeout diệt tiến trình, phiên bản thiếu cờ trả `unsupported_version`, output thô không vào log (sau T075)
 
 ### Implementation for User Story 3
 
-- [ ] T077 [P] [US3] Tìm `claude.exe`, đọc phiên bản và trạng thái đăng nhập trong `src/main/connectors/llm-claude-code/locate.ts`, chỉ lấy `loggedIn` và `authMethod`
-- [ ] T078 [P] [US3] Chạy tiến trình con trong `src/main/connectors/llm-claude-code/run.ts` theo contracts/connectors.md: không qua shell, lọc biến môi trường, stdin, hủy và dọn thư mục tạm
-- [ ] T079 [US3] Connector `claude-code` trong `src/main/connectors/llm-claude-code/index.ts`, đăng ký trong `src/main/connectors/register.ts`, cho tới khi T076 đạt (sau T077, T078)
-- [ ] T080 [US3] Thêm lựa chọn phương thức lấy từ `llm.listMethods` và hướng dẫn cài đặt, đăng nhập vào `src/renderer/features/settings/SettingsPage.tsx`; gợi ý chuyển sang Claude Code khi hết credit trong `src/renderer/features/articles/SummaryBar.tsx`, không tự chuyển (FR-021, FR-028)
+- [X] T077 [P] [US3] Tìm `claude.exe`, đọc phiên bản và trạng thái đăng nhập trong `src/main/connectors/llm-claude-code/locate.ts`, chỉ lấy `loggedIn` và `authMethod` (khi làm chỉ cần `loggedIn`; không đọc phiên bản, vì CLI tự từ chối cờ lạ)
+- [X] T078 [P] [US3] Chạy tiến trình con trong `src/main/connectors/llm-claude-code/run.ts` theo contracts/connectors.md: không qua shell, lọc biến môi trường, stdin, hủy và dọn thư mục tạm
+- [X] T079 [US3] Connector `claude-code` trong `src/main/connectors/llm-claude-code/index.ts`, đăng ký trong `src/main/connectors/register.ts`, cho tới khi T076 đạt (sau T077, T078)
+- [X] T080 [US3] Thêm lựa chọn phương thức lấy từ `llm.listMethods` và hướng dẫn cài đặt, đăng nhập vào `src/renderer/features/settings/SettingsPage.tsx`; gợi ý chuyển sang Claude Code khi hết credit trong `src/renderer/features/articles/SummaryBar.tsx`, không tự chuyển (FR-021, FR-028)
 - [ ] T081 [US3] 🪟 Tạo bộ bài có chỉ dẫn độc hại và file bẫy trong `tests/fixtures/injection/` cùng `tests/manual/injection.ts`, chạy với cả hai phương thức LLM thật và ghi kết quả SC-008 vào `specs/001-rss-news-digest/validation.md`
 
 **Checkpoint**: hai phương thức LLM thay thế được cho nhau

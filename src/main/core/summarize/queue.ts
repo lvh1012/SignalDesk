@@ -268,7 +268,10 @@ export function createSummaryQueue(options: SummaryQueueOptions) {
 
   function requireLlm(): void {
     if (!options.llm()) {
-      throw new AppError('LLM_NOT_CONFIGURED', 'Chưa cấu hình LLM. Nhập API key ở màn hình Cài đặt.')
+      throw new AppError(
+        'LLM_NOT_CONFIGURED',
+        'Chưa cấu hình LLM. Chọn phương thức ở màn hình Cài đặt.',
+      )
     }
   }
 
