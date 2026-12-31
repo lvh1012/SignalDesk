@@ -34,7 +34,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -42,7 +43,8 @@ select {
 button {
   cursor: pointer;
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     cursor: default;
     opacity: 0.6;
   }
@@ -123,7 +125,8 @@ h2 {
 }
 
 select,
-input {
+input,
+textarea {
   background: var(--bg);
   border: 1px solid var(--border-input);
   border-radius: 6px;
@@ -188,11 +191,6 @@ input {
   display: flex;
   min-inline-size: 0;
   min-block-size: 0;
-}
-
-.placeholder {
-  overflow: auto;
-  padding: 24px;
 }
 
 // Màn hình Tin
@@ -609,5 +607,43 @@ input {
   input:not([type='checkbox']) {
     min-block-size: 36px;
     padding-inline: 10px;
+  }
+
+  textarea {
+    padding: 8px 10px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  [aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+}
+
+// Màn hình Template
+
+.template {
+  > p {
+    margin-block-start: 8px;
+  }
+
+  form {
+    margin-block-start: 24px;
+  }
+
+  fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 12px 16px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  legend {
+    padding-inline: 4px;
+    font-weight: 600;
   }
 }

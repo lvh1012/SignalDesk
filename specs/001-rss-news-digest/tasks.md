@@ -193,15 +193,15 @@ kịch bản 4.
 
 ### Tests for User Story 4
 
-- [ ] T082 [P] [US4] Contract test `template.*` trong `tests/contract/us4-channels.test.ts`: template rỗng, trùng nhãn khác hoa thường, không có trường bắt buộc, khôi phục mặc định
-- [ ] T083 [P] [US4] Integration test trong `tests/integration/template-change.test.ts`: tin cũ hiển thị đúng sau khi đổi template, tạo lại dùng template và ngôn ngữ mới
+- [X] T082 [P] [US4] Contract test `template.*` trong `tests/contract/us4-channels.test.ts`: template rỗng, trùng nhãn khác hoa thường, không có trường bắt buộc, khôi phục mặc định
+- [X] T083 [P] [US4] Integration test trong `tests/integration/template-change.test.ts`: tin cũ hiển thị đúng sau khi đổi template, tạo lại dùng template và ngôn ngữ mới
 
 ### Implementation for User Story 4
 
-- [ ] T084 [US4] Dịch vụ template trong `src/main/core/settings/template-service.ts`: đọc, lưu, khôi phục, giữ ổn định data-model.md `Template.fields[].id` khi đổi nhãn hoặc thứ tự
-- [ ] T085 [US4] Thêm channel `template.*` vào `src/shared/ipc.ts`, handler trong `src/main/ipc/us4-handlers.ts` và expose trong `src/preload/index.ts`, cho tới khi T082 và T083 đạt (sau T084)
-- [ ] T086 [US4] Màn hình Template trong `src/renderer/features/template/TemplatePage.tsx`: thêm, sửa, xóa, sắp xếp trường, hướng dẫn chung, lỗi theo từng trường, xác nhận khôi phục (FR-031, FR-032, FR-035)
-- [ ] T087 [US4] Ghép vào `src/renderer/App.tsx` và viết `tests/e2e/us4-template.spec.ts` theo quickstart kịch bản 4
+- [X] T084 [US4] Dịch vụ template trong `src/main/core/settings/template-service.ts`: đọc, lưu, khôi phục, giữ ổn định data-model.md `Template.fields[].id` khi đổi nhãn hoặc thứ tự (khi làm: đọc, lưu, khôi phục nằm trong `src/main/db/settings-repo.ts` vì dịch vụ riêng chỉ chuyển tiếp lời gọi; `id` do Renderer cấp và giữ)
+- [X] T085 [US4] Thêm channel `template.*` vào `src/shared/ipc.ts`, handler trong `src/main/ipc/us4-handlers.ts` và expose trong `src/preload/index.ts`, cho tới khi T082 và T083 đạt (sau T084)
+- [X] T086 [US4] Màn hình Template trong `src/renderer/features/template/TemplatePage.tsx`: thêm, sửa, xóa, sắp xếp trường, hướng dẫn chung, lỗi theo từng trường, xác nhận khôi phục (FR-031, FR-032, FR-035)
+- [X] T087 [US4] Ghép vào `src/renderer/App.tsx` và viết `tests/e2e/us4-template.spec.ts` theo quickstart kịch bản 4
 
 **Checkpoint**: tin ngắn đúng nhu cầu riêng của người dùng
 

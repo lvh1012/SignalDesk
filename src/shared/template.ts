@@ -7,27 +7,40 @@ export const FIELD_KINDS = ['paragraph', 'list'] as const
 const templateFieldSchema = z.strictObject({
   /** Khóa trong JSON của LLM, nên chỉ dùng ký tự mà API chấp nhận. */
   id: z.string().regex(/^[a-zA-Z0-9_.-]{1,64}$/),
-  label: z.string().trim().min(1).max(80),
-  instruction: z.string().trim().min(1).max(1000),
+  label: z.string().trim().min(1, 'Nhập tên trường.').max(80, 'Tên trường tối đa 80 ký tự.'),
+  instruction: z
+    .string()
+    .trim()
+    .min(1, 'Nhập hướng dẫn cho trường.')
+    .max(1000, 'Hướng dẫn tối đa 1.000 ký tự.'),
   kind: z.enum(FIELD_KINDS),
   required: z.boolean(),
 })
 export type TemplateField = z.infer<typeof templateFieldSchema>
 
-const unique = (values: string[]) => new Set(values).size === values.length
-
+// Thông báo lỗi hiện ở màn hình Template, nơi validate bằng chính schema này.
 export const templateSchema = z.strictObject({
-  instructions: z.string().max(4000),
+  instructions: z.string().max(4000, 'Hướng dẫn chung tối đa 4.000 ký tự.'),
   fields: z
     .array(templateFieldSchema)
-    .min(1)
-    .max(20)
-    .refine((fields) => unique(fields.map((field) => field.id)), 'Trùng id của trường')
+    .min(1, 'Cần ít nhất một trường.')
+    .max(20, 'Tối đa 20 trường.')
     .refine(
-      (fields) => unique(fields.map((field) => field.label.toLocaleLowerCase('vi'))),
-      'Trùng tên trường',
+      (fields) => new Set(fields.map((field) => field.id)).size === fields.length,
+      'Trùng id của trường.',
     )
-    .refine((fields) => fields.some((field) => field.required), 'Cần ít nhất một trường bắt buộc'),
+    .superRefine((fields, context) => {
+      const seen = new Set<string>()
+      fields.forEach((field, index) => {
+        // Bộ gõ có thể tạo Unicode tổ hợp, nhìn giống hệt nhưng khác mã.
+        const label = field.label.normalize('NFC').toLocaleLowerCase('vi')
+        if (seen.has(label)) {
+          context.addIssue({ code: 'custom', path: [index, 'label'], message: 'Tên trường bị trùng.' })
+        }
+        seen.add(label)
+      })
+    })
+    .refine((fields) => fields.some((field) => field.required), 'Cần ít nhất một trường bắt buộc.'),
 })
 export type Template = z.infer<typeof templateSchema>
 
