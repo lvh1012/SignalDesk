@@ -105,6 +105,9 @@ mặc định yêu cầu toàn bộ tin ngắn không quá 200 từ (SC-006).
 | `schedule.enabled` | boolean | false |
 | `schedule.intervalMinutes` | 15–1440 | 60 |
 
+Bảng còn giữ `schedule.taskPath`: lệnh đã ghi vào task nền, để ghi lại task khi ứng dụng đổi chỗ. Người dùng không
+chỉnh được và nó không thuộc `Settings`.
+
 Mỗi giá trị được validate bằng Zod khi đọc và ghi. API key nằm ở bảng `secrets` (`name`, `ciphertext`), không
 nằm trong `settings` và không bao giờ gửi sang Renderer.
 

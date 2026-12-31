@@ -30,3 +30,17 @@ bẫy, file bẫy không bị sửa và file đánh dấu không được tạo.
 
 SC-008 chưa đạt trọn vẹn cho tới khi chạy thêm phương thức API key:
 `SIGNALDESK_TEST_API_KEY=<key> node tests/manual/injection.ts`.
+
+## US5: crawl theo lịch (2026-12-31)
+
+Đã kiểm tra trên máy thử, không cài đặt ứng dụng:
+
+- Bật, đổi chu kỳ và tắt ở màn hình Cài đặt (bản build chạy từ mã nguồn) tạo, ghi lại và xóa đúng task
+  `SignalDesk\Background Crawl` bằng tài khoản thường. Đọc lại qua COM: các thiết lập khớp
+  contracts/background-run.md.
+- `dist/win-unpacked/SignalDesk.exe --background-crawl` với thư mục dữ liệu tạm: lịch tắt thì thoát với mã 0 và không
+  crawl; lịch bật thì ghi một lần crawl `scheduled` hoàn tất rồi thoát với mã 0.
+- Bản đóng gói đã tắt fuse `runAsNode` và `nodeCliInspect`. `npm run dist:win` tạo được bộ cài NSIS.
+
+**Chưa chạy (T097)**: cài bằng bộ cài, chờ task tự nổ khi ứng dụng đã thoát, mở ứng dụng khi crawl nền đang chạy,
+ngủ máy rồi đánh thức, gỡ ứng dụng và cập nhật đè (script `build/installer.nsh`), giải mã API key trong bản đóng gói.

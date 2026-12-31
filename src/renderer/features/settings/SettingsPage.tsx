@@ -1,5 +1,5 @@
-// Màn hình Cài đặt: phương thức LLM, API key, model và tóm tắt tự động
-// (FR-021 đến FR-024, FR-033, FR-040, FR-042).
+// Màn hình Cài đặt: phương thức LLM, API key, model, tóm tắt tự động và crawl tự động
+// (FR-006, FR-008, FR-021 đến FR-024, FR-033, FR-040, FR-042).
 
 import { useEffect, useState, type FocusEvent } from 'react'
 import { EFFORTS, MODEL_IDS, MODELS } from '../../../shared/llm'
@@ -43,7 +43,7 @@ export function SettingsPage() {
   /** Ô nhập lưu khi rời đi, nếu hợp lệ và khác giá trị đang có. */
   function saveOnBlur(
     event: FocusEvent<HTMLInputElement>,
-    key: 'summary.language' | 'summary.maxPerCrawl',
+    key: 'summary.language' | 'summary.maxPerCrawl' | 'schedule.intervalMinutes',
   ) {
     const input = event.target
     const value = input.type === 'number' ? input.valueAsNumber : input.value.trim()
@@ -240,6 +240,36 @@ export function SettingsPage() {
             max={200}
             defaultValue={settings['summary.maxPerCrawl']}
             onBlur={(event) => saveOnBlur(event, 'summary.maxPerCrawl')}
+          />
+        </label>
+      </section>
+
+      <section aria-labelledby="schedule-heading">
+        <h2 id="schedule-heading">Crawl tự động</h2>
+        <p className="muted">
+          {settings.scheduleAvailable
+            ? 'Khi bật, SignalDesk chạy nền theo lịch kể cả khi đã thoát, và tóm tắt bài mới nếu tự động tóm tắt đang bật. Bỏ chọn để gỡ lịch.'
+            : 'Crawl tự động chỉ khả dụng trên Windows.'}
+        </p>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={settings['schedule.enabled']}
+            disabled={!settings.scheduleAvailable}
+            onChange={(event) => save({ 'schedule.enabled': event.target.checked })}
+          />
+          Bật crawl tự động
+        </label>
+        <label>
+          Chu kỳ (phút, từ 15 đến 1440)
+          <input
+            type="number"
+            required
+            min={15}
+            max={1440}
+            disabled={!settings.scheduleAvailable}
+            defaultValue={settings['schedule.intervalMinutes']}
+            onBlur={(event) => saveOnBlur(event, 'schedule.intervalMinutes')}
           />
         </label>
       </section>

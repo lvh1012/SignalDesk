@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { CrawlStatus } from '../../../shared/crawl'
 import { api, errorMessage, unwrap } from '../../lib/api'
 import { formatTime } from '../../lib/format'
+import { STOP_MESSAGES } from './SummaryBar'
 
 export function CrawlBar({ onShowSources }: { onShowSources: () => void }) {
   const [status, setStatus] = useState<CrawlStatus | null>(null)
@@ -32,6 +33,8 @@ export function CrawlBar({ onShowSources }: { onShowSources: () => void }) {
 
   const current = status?.current
   const last = status?.recent[0]
+  /** Lần chạy theo lịch diễn ra khi người dùng không nhìn, nên nói rõ (FR-011). */
+  const background = last?.trigger === 'scheduled'
 
   return (
     <>
@@ -61,8 +64,9 @@ export function CrawlBar({ onShowSources }: { onShowSources: () => void }) {
         ) : last?.state === 'completed' ? (
           <>
             <span>
-              Crawl lúc {formatTime(last.startedAt)}: <strong>{last.newCount} mới</strong> ·{' '}
-              {last.duplicateCount} trùng · {last.skippedCount} bỏ qua
+              {background ? 'Crawl nền' : 'Crawl'} lúc {formatTime(last.startedAt)}:{' '}
+              <strong>{last.newCount} mới</strong> · {last.duplicateCount} trùng ·{' '}
+              {last.skippedCount} bỏ qua
             </span>
             {last.sourceErrors.length > 0 && (
               <button type="button" className="link danger-text" onClick={onShowSources}>
@@ -70,12 +74,16 @@ export function CrawlBar({ onShowSources }: { onShowSources: () => void }) {
                 {last.sourceErrors.map((failure) => failure.sourceName).join(', ')}
               </button>
             )}
+            {background && last.summaryStopReason && (
+              <span className="danger-text">{STOP_MESSAGES[last.summaryStopReason]}</span>
+            )}
           </>
         ) : (
           status && (
             <span>
               {last
-                ? `Lần crawl lúc ${formatTime(last.startedAt)} bị gián đoạn.`
+                ? `Lần crawl ${background ? 'nền ' : ''}lúc ${formatTime(last.startedAt)} ` +
+                  'bị gián đoạn.'
                 : 'Chưa crawl lần nào.'}
             </span>
           )

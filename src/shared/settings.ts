@@ -34,5 +34,7 @@ export const settingsUpdateSchema = settingsSchema.partial()
 export const settingsViewSchema = settingsSchema.extend({
   hasApiKey: z.boolean(),
   apiKeyHint: z.string().nullable(),
+  /** False khi hệ điều hành chưa có lịch chạy nền. */
+  scheduleAvailable: z.boolean(),
 })
 export type SettingsView = z.infer<typeof settingsViewSchema>

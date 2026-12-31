@@ -10,6 +10,12 @@ import {
 } from 'electron'
 import type * as z from 'zod'
 import { channels, eventChannel, events } from '../shared/ipc'
+import {
+  BACKGROUND_FLAG,
+  createLifecycle,
+  isBackgroundLaunch,
+  type Lifecycle,
+} from './app-lifecycle'
 import { registerConnectors } from './connectors/register'
 import { createContentService } from './core/content/content-service'
 import { createWorkerExtract } from './core/content/extractor'
@@ -17,6 +23,7 @@ import { createHostLimiter } from './core/content/host-limiter'
 import { createCrawler } from './core/crawl/crawler'
 import { createSourcesService } from './core/crawl/sources-service'
 import { ConnectorRegistry } from './core/registry'
+import { createScheduleService } from './core/settings/schedule-service'
 import { createSummaryQueue } from './core/summarize/queue'
 import { createArticlesRepo } from './db/articles-repo'
 import { createBriefsRepo } from './db/briefs-repo'
@@ -38,37 +45,60 @@ import { API_KEY, createSecretStore } from './security/secret-store'
 import { createUiWindow } from './security/windows'
 
 let mainWindow: BrowserWindow | null = null
+const background = isBackgroundLaunch(process.argv)
 
 registerAppScheme()
 
-// Khóa single-instance bảo đảm chỉ một tiến trình ghi dữ liệu.
+// Khóa single-instance bảo đảm chỉ một tiến trình ghi dữ liệu. Lần mở thứ hai chỉ chuyển dòng lệnh
+// cho tiến trình đang chạy rồi thoát.
 if (app.requestSingleInstanceLock()) {
   const logger = createLogger(join(app.getPath('userData'), 'logs', 'main.log'))
-  app.on('second-instance', focusMainWindow)
-  app.on('window-all-closed', () => app.quit())
-  start(logger).catch((error: unknown) => {
-    logger.error('Không khởi động được', {
+  const fail = (error: unknown) => {
+    logger.error('Ứng dụng gặp lỗi không chạy tiếp được', {
       error: error instanceof Error ? error : String(error),
     })
-    dialog.showErrorBox('SignalDesk', 'Không khởi động được ứng dụng. Xem log để biết chi tiết.')
+    // Chế độ nền không bao giờ mở hộp thoại (contracts/background-run.md).
+    if (!background) {
+      dialog.showErrorBox('SignalDesk', 'Không khởi động được ứng dụng. Xem log để biết chi tiết.')
+    }
     app.exit(1)
+  }
+  // Không có listener này thì Electron tự hiện hộp thoại lỗi.
+  if (background) process.on('uncaughtException', fail)
+  // Mặc định Electron thoát khi hết cửa sổ; ở đây vòng đời quyết định khi nào thoát.
+  app.on('window-all-closed', () => {})
+
+  const started = start(logger, fail)
+  app.on('second-instance', (_event, argv) => {
+    // Khởi động hỏng đã được `fail` xử lý.
+    void started.then(
+      (lifecycle) => lifecycle.secondInstance(argv),
+      () => {},
+    )
   })
+  started.then((lifecycle) => lifecycle.start(process.argv)).catch(fail)
 } else {
   app.quit()
 }
 
-async function start(logger: Logger): Promise<void> {
+async function start(logger: Logger, fail: (error: unknown) => void): Promise<Lifecycle> {
   await app.whenReady()
 
   const db = openDatabase(join(app.getPath('userData'), 'signaldesk.db'))
   migrate(db, migrations)
 
+  // Chạy từ mã nguồn thì electron.exe cần đường dẫn ứng dụng đứng trước cờ.
+  const backgroundCommand = {
+    command: process.execPath,
+    args: [...(app.isPackaged ? [] : [app.getAppPath()]), BACKGROUND_FLAG],
+  }
   const secrets = createSecretStore(db, safeStorage)
   const registry = new ConnectorRegistry()
   registerConnectors(registry, {
     fetch: (url, init) => net.fetch(url, init),
     articleSession: createArticleSession(),
     getApiKey: () => secrets.get(API_KEY),
+    backgroundCommand,
     anthropicBaseUrl: app.isPackaged ? undefined : process.env['SIGNALDESK_ANTHROPIC_URL'],
   })
   const rss = registry.get('source', 'rss')
@@ -107,10 +137,11 @@ async function start(logger: Logger): Promise<void> {
     onArticlesChanged,
   })
   // Hủy hàng đợi trước khi đóng database: các việc đang chạy phải trả bài về trạng thái cũ.
-  app.on('will-quit', () => {
+  const shutdown = () => {
     queue.cancel()
     db.close()
-  })
+  }
+  app.on('will-quit', shutdown)
   const crawler = createCrawler({
     sources,
     articles,
@@ -120,6 +151,11 @@ async function start(logger: Logger): Promise<void> {
     onProgress: (progress) => emit('onCrawlProgress', progress),
     onArticlesChanged,
     onCompleted: queue.afterCrawl,
+  })
+  const schedule = createScheduleService({
+    settings,
+    scheduler: registry.list('scheduler')[0],
+    appPath: JSON.stringify(backgroundCommand),
   })
 
   // Khi phát triển, giao diện đến từ dev server của Vite để có hot reload.
@@ -134,7 +170,16 @@ async function start(logger: Logger): Promise<void> {
       crawler,
       openExternal: (url) => shell.openExternal(url),
     }),
-    ...createUs2Handlers({ articles, queue, settings, secrets, registry, content, logger }),
+    ...createUs2Handlers({
+      articles,
+      queue,
+      settings,
+      schedule,
+      secrets,
+      registry,
+      content,
+      logger,
+    }),
     ...createUs4Handlers(settings),
   }
   registerHandlers(ipcMain, channels, handlers, {
@@ -142,16 +187,42 @@ async function start(logger: Logger): Promise<void> {
     logger,
   })
 
-  mainWindow = createUiWindow({
-    preloadPath: join(import.meta.dirname, '../preload/index.cjs'),
+  function showWindow(): void {
+    if (mainWindow) return focusMainWindow()
+    const window = createUiWindow({
+      preloadPath: join(import.meta.dirname, '../preload/index.cjs'),
+    })
+    mainWindow = window
+    window.once('ready-to-show', () => window.show())
+    window.on('closed', () => {
+      mainWindow = null
+      void lifecycle.windowClosed()
+    })
+    window.loadURL(devUrl ?? APP_URL).catch((error: unknown) => {
+      // Đóng cửa sổ khi đang tải cũng làm `loadURL` bị từ chối.
+      if (!window.isDestroyed()) fail(error)
+    })
+    schedule.sync().catch((error: unknown) => {
+      logger.error('Không ghi lại được lịch chạy nền', {
+        error: error instanceof Error ? error : String(error),
+      })
+    })
+  }
+
+  const lifecycle = createLifecycle({
+    crawler,
+    queue,
+    schedule,
+    showWindow,
+    quit(exitCode) {
+      if (exitCode === 0) return app.quit()
+      // `app.quit()` bỏ qua mã thoát, còn `app.exit()` không phát `will-quit` nên tự dọn trước.
+      shutdown()
+      app.exit(exitCode)
+    },
+    logger,
   })
-  mainWindow.once('ready-to-show', () => mainWindow?.show())
-  mainWindow.on('closed', () => {
-    mainWindow = null
-    // Cửa sổ ẩn của connector `browser` không được giữ ứng dụng sống.
-    app.quit()
-  })
-  await mainWindow.loadURL(devUrl ?? APP_URL)
+  return lifecycle
 }
 
 /** Cửa sổ đã đóng thì bỏ qua: giao diện tự đọc lại trạng thái khi mở. */

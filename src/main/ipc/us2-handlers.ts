@@ -5,6 +5,7 @@ import type { SettingsView } from '../../shared/settings'
 import type { ContentService } from '../core/content/content-service'
 import { AppError } from '../core/errors'
 import type { ConnectorRegistry } from '../core/registry'
+import type { ScheduleService } from '../core/settings/schedule-service'
 import type { SummaryQueue } from '../core/summarize/queue'
 import type { ArticlesRepo } from '../db/articles-repo'
 import type { SettingsRepo } from '../db/settings-repo'
@@ -16,6 +17,7 @@ export interface Us2Dependencies {
   articles: ArticlesRepo
   queue: SummaryQueue
   settings: SettingsRepo
+  schedule: Pick<ScheduleService, 'available' | 'update'>
   secrets: SecretStore
   registry: ConnectorRegistry
   content: Pick<ContentService, 'verify'>
@@ -26,6 +28,7 @@ export function createUs2Handlers({
   articles,
   queue,
   settings,
+  schedule,
   secrets,
   registry,
   content,
@@ -36,6 +39,7 @@ export function createUs2Handlers({
       ...settings.get(),
       hasApiKey: secrets.has(API_KEY),
       apiKeyHint: await secrets.hint(API_KEY),
+      scheduleAvailable: schedule.available,
     }
   }
 
@@ -66,9 +70,15 @@ export function createUs2Handlers({
       return null
     },
     'settings.get': view,
-    'settings.update': (patch) => {
+    'settings.update': async (patch) => {
       if (patch['llm.method']) findMethod(patch['llm.method'])
-      settings.update(patch)
+      // Router không ghi log lỗi đã biết, nên ghi ở đây để còn biết vì sao `schtasks` từ chối.
+      await schedule.update(patch).catch((error: unknown) => {
+        logger.error('Không lưu được cài đặt', {
+          error: error instanceof Error ? error : String(error),
+        })
+        throw error
+      })
       return view()
     },
     'llm.setApiKey': async ({ apiKey }) => {

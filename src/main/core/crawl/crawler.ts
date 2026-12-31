@@ -28,17 +28,17 @@ export interface CrawlerOptions {
 export function createCrawler(options: CrawlerOptions) {
   const { sources, articles, runs, connector, logger } = options
   let current: CrawlProgress | null = null
+  let running: { trigger: CrawlTrigger; controller: AbortController } | undefined
+  let latest: Promise<boolean> = Promise.resolve(true)
 
   async function crawlSource(
     source: Source,
     result: CrawlResult,
     newIds: number[],
+    signal: AbortSignal,
   ): Promise<void> {
     try {
-      const { items, warnings } = await connector.fetchItems(
-        source.feedUrl,
-        new AbortController().signal,
-      )
+      const { items, warnings } = await connector.fetchItems(source.feedUrl, signal)
       const keyed = items
         .map((item) => ({ ...item, canonicalUrl: item.url ? canonicalizeUrl(item.url) : null }))
         .filter((item) => item.guid || item.canonicalUrl)
@@ -54,6 +54,8 @@ export function createCrawler(options: CrawlerOptions) {
       newIds.push(...ids)
       if (ids.length) options.onArticlesChanged(ids)
     } catch (error) {
+      // Lượt crawl bị hủy không phải lỗi của nguồn.
+      if (signal.aborted) return
       const known = error instanceof SourceError
       if (!known) {
         logger.error('Lỗi khi crawl nguồn', {
@@ -77,6 +79,7 @@ export function createCrawler(options: CrawlerOptions) {
     trigger: CrawlTrigger,
     queue: Source[],
     progress: CrawlProgress,
+    signal: AbortSignal,
   ): Promise<void> {
     const newIds: number[] = []
     const result: CrawlResult = {
@@ -90,8 +93,8 @@ export function createCrawler(options: CrawlerOptions) {
       // `allSettled` để không coi là đã xong khi một nhánh ném lỗi mà nhánh khác còn chạy.
       const workers = await Promise.allSettled(
         Array.from({ length: PARALLEL_SOURCES }, async () => {
-          for (let source = queue.shift(); source; source = queue.shift()) {
-            await crawlSource(source, result, newIds)
+          for (let source = queue.shift(); source && !signal.aborted; source = queue.shift()) {
+            await crawlSource(source, result, newIds, signal)
             progress.doneSources++
             progress.newCount = result.newCount
             options.onProgress({ ...progress })
@@ -100,30 +103,45 @@ export function createCrawler(options: CrawlerOptions) {
       )
       const failed = workers.find((worker) => worker.status === 'rejected')
       if (failed) throw failed.reason
-      result.state = 'completed'
+      if (!signal.aborted) result.state = 'completed'
     } finally {
       current = null
+      running = undefined
       runs.finish(runId, result, Date.now())
       options.onProgress({ ...progress })
     }
-    options.onCompleted?.(runId, trigger, newIds)
+    if (!signal.aborted) options.onCompleted?.(runId, trigger, newIds)
   }
 
   return {
-    /** Trả về ngay; `done` hoàn tất khi lần crawl đã được ghi xong và không bao giờ bị từ chối. */
-    start(trigger: CrawlTrigger): { runId: number; done: Promise<void> } {
+    /**
+     * Trả về ngay; `done` hoàn tất khi lần crawl đã được ghi xong và không bao giờ bị từ chối,
+     * cho giá trị `false` nếu lần crawl không chạy được.
+     */
+    start(trigger: CrawlTrigger): { runId: number; done: Promise<boolean> } {
       if (current) throw new AppError('CRAWL_RUNNING', 'Đang có một lần crawl chạy.')
       const queue = sources.listEnabled()
       const runId = runs.start(trigger, Date.now())
       current = { doneSources: 0, totalSources: queue.length, newCount: 0 }
-      const done = run(runId, trigger, queue, current).catch((error: unknown) => {
-        logger.error('Lần crawl bị ngắt', {
-          runId,
-          error: error instanceof Error ? error : String(error),
-        })
-      })
-      return { runId, done }
+      running = { trigger, controller: new AbortController() }
+      latest = run(runId, trigger, queue, current, running.controller.signal).then(
+        () => true,
+        (error: unknown) => {
+          logger.error('Lần crawl bị ngắt', {
+            runId,
+            error: error instanceof Error ? error : String(error),
+          })
+          return false
+        },
+      )
+      return { runId, done: latest }
     },
+    /** Dừng ngay lần crawl đang chạy nếu nó có nguồn gốc `trigger`. */
+    cancel(trigger: CrawlTrigger): void {
+      if (running?.trigger === trigger) running.controller.abort()
+    },
+    /** Hoàn tất khi không còn lần crawl nào đang chạy. */
+    idle: (): Promise<unknown> => latest,
     status: (): CrawlProgress | null => current && { ...current },
   }
 }
