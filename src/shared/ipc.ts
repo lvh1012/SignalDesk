@@ -8,6 +8,7 @@ import { SUMMARY_STOP_REASONS } from './llm'
 import type { Result } from './result'
 import { settingsUpdateSchema, settingsViewSchema } from './settings'
 import { sourceCreateSchema, sourceSchema, sourceUpdateSchema } from './source'
+import { templateSchema } from './template'
 
 /**
  * `input` được validate ở Main; object phải dùng `z.strictObject`, channel không nhận input dùng
@@ -74,7 +75,13 @@ export const us2Channels = {
   'articles.verifyInApp': { input: byId, output: z.null() },
 } satisfies ChannelMap
 
-export const channels = { ...us1Channels, ...us2Channels }
+export const us4Channels = {
+  'template.get': { input: z.undefined(), output: templateSchema },
+  'template.save': { input: templateSchema, output: templateSchema },
+  'template.reset': { input: z.undefined(), output: templateSchema },
+} satisfies ChannelMap
+
+export const channels = { ...us1Channels, ...us2Channels, ...us4Channels }
 
 export const events = {
   onCrawlProgress: crawlProgressSchema,

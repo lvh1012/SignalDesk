@@ -23,18 +23,26 @@ export function createSettingsRepo(db: DatabaseSync) {
     return Object.fromEntries(entries) as Settings
   }
 
+  function write(key: string, value: unknown): void {
+    db.prepare(
+      'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
+    ).run(key, JSON.stringify(value))
+  }
+
+  function getTemplate(): Template {
+    const parsed = templateSchema.safeParse(read('template'))
+    return parsed.success ? parsed.data : DEFAULT_TEMPLATE
+  }
+
   return {
     get,
     update(patch: Partial<Settings>): Settings {
-      const write = db.prepare(
-        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
-      )
       db.exec('BEGIN IMMEDIATE')
       try {
         for (const [key, value] of Object.entries(patch)) {
           if (value === undefined) continue
           const schema = settingsShape[key as keyof Settings]
-          write.run(key, JSON.stringify(schema.parse(value)))
+          write(key, schema.parse(value))
         }
         db.exec('COMMIT')
       } catch (error) {
@@ -43,10 +51,15 @@ export function createSettingsRepo(db: DatabaseSync) {
       }
       return get()
     },
-    /** US4 thêm lưu và khôi phục. */
-    getTemplate(): Template {
-      const parsed = templateSchema.safeParse(read('template'))
-      return parsed.success ? parsed.data : DEFAULT_TEMPLATE
+    getTemplate,
+    saveTemplate(template: Template): Template {
+      write('template', templateSchema.parse(template))
+      return getTemplate()
+    },
+    /** Xóa bản đã lưu, để `getTemplate` trả template mặc định. */
+    resetTemplate(): Template {
+      db.prepare("DELETE FROM settings WHERE key = 'template'").run()
+      return getTemplate()
     },
   }
 }

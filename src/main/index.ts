@@ -30,6 +30,7 @@ import { createSourcesRepo } from './db/sources-repo'
 import { registerHandlers } from './ipc/router'
 import { createUs1Handlers } from './ipc/us1-handlers'
 import { createUs2Handlers } from './ipc/us2-handlers'
+import { createUs4Handlers } from './ipc/us4-handlers'
 import { createLogger, type Logger } from './logging'
 import { APP_ORIGIN, APP_URL, registerAppScheme, serveApp } from './security/app-protocol'
 import { createArticleSession } from './security/article-session'
@@ -134,6 +135,7 @@ async function start(logger: Logger): Promise<void> {
       openExternal: (url) => shell.openExternal(url),
     }),
     ...createUs2Handlers({ articles, queue, settings, secrets, registry, content, logger }),
+    ...createUs4Handlers(settings),
   }
   registerHandlers(ipcMain, channels, handlers, {
     allowedOrigin: devUrl ? new URL(devUrl).origin : APP_ORIGIN,

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArticlesPage } from './features/articles/ArticlesPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { SourcesPage } from './features/sources/SourcesPage'
+import { TemplatePage } from './features/template/TemplatePage'
 
 const SCREENS = [
   { id: 'articles', label: 'Tin' },
@@ -40,13 +41,10 @@ export function App() {
         />
       ) : screen.id === 'sources' ? (
         <SourcesPage />
-      ) : screen.id === 'settings' ? (
-        <SettingsPage />
+      ) : screen.id === 'template' ? (
+        <TemplatePage />
       ) : (
-        <main className="placeholder">
-          <h1>{screen.label}</h1>
-          <p className="muted">Chưa có nội dung.</p>
-        </main>
+        <SettingsPage />
       )}
     </div>
   )
