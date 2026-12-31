@@ -108,5 +108,5 @@ claude.exe -p --output-format json --json-schema <schema>
 ```
 
 - Tìm `claude.exe` theo thứ tự: `%USERPROFILE%\.local\bin`, rồi `PATH`. Không chạy file `.cmd`.
-- Bộ cờ này lấy từ Claude Code 2.1.358 và cần kiểm chứng ở V2. Thiếu cờ cách ly nào thì connector báo
+- Bộ cờ này đã kiểm chứng ở V2 với Claude Code 2.1.358 (research.md). Thiếu cờ cách ly nào thì connector báo
   "phiên bản chưa hỗ trợ" thay vì chạy không cách ly.
