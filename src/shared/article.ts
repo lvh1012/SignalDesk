@@ -1,6 +1,7 @@
 // Bài viết (data-model.md, Article).
 
 import * as z from 'zod'
+import { briefSchema, CONTENT_KINDS } from './brief'
 
 const id = z.int().positive()
 
@@ -56,8 +57,9 @@ export const articleDetailSchema = articleItemSchema.extend({
   url: z.string().nullable(),
   /** Văn bản thuần: toàn văn nếu có, nếu không là nội dung feed. */
   content: z.string(),
-  contentKind: z.enum(['full', 'feed']),
+  contentKind: z.enum(CONTENT_KINDS),
   contentFailure: z.enum(CONTENT_FAILURES).nullable(),
   statusReason: z.string().nullable(),
+  brief: briefSchema.nullable(),
 })
 export type ArticleDetail = z.infer<typeof articleDetailSchema>

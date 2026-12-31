@@ -15,6 +15,7 @@ const llm = (id: string): LlmConnector => ({
   id,
   displayName: id,
   usesApiKey: true,
+  concurrency: 1,
   checkReady: async () => {},
   generate: async () => ({ output: null, model: id }),
 })
@@ -47,9 +48,15 @@ describe('ConnectorRegistry', () => {
     expect(() => registry.register(llm('rss'))).not.toThrow()
   })
 
-  it('điểm lắp ráp đăng ký connector rss', () => {
+  it('điểm lắp ráp đăng ký connector của US1 và US2', () => {
     const registry = new ConnectorRegistry()
-    registerConnectors(registry)
+    registerConnectors(registry, {
+      fetch: async () => new Response(),
+      articleSession: { fetch: async () => new Response(), allowPrivateHost: () => () => {} },
+      getApiKey: async () => null,
+    })
     expect(registry.list('source').map((item) => item.id)).toEqual(['rss'])
+    expect(registry.list('content').map((item) => item.id)).toEqual(['http', 'browser'])
+    expect(registry.list('llm').map((item) => item.id)).toEqual(['anthropic-api'])
   })
 })

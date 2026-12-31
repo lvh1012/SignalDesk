@@ -10,7 +10,9 @@ import type {
 import type { Source } from '../../../shared/source'
 import { api, errorMessage, unwrap } from '../../lib/api'
 import { formatTime } from '../../lib/format'
+import { BriefView } from './BriefView'
 import { CrawlBar } from './CrawlBar'
+import { SummaryBar } from './SummaryBar'
 
 const PAGE_SIZE = 50
 const MAX_PAGE_SIZE = 100
@@ -27,7 +29,13 @@ const FILTER_STATUSES = ['pending', 'summarized', 'failed', 'insufficient'] as c
 
 type Filter = Pick<ArticleFilter, 'sourceId' | 'status'>
 
-export function ArticlesPage({ onShowSources }: { onShowSources: () => void }) {
+export function ArticlesPage({
+  onShowSources,
+  onShowSettings,
+}: {
+  onShowSources: () => void
+  onShowSettings: () => void
+}) {
   const [sources, setSources] = useState<Source[]>([])
   const [filter, setFilter] = useState<Filter>({})
   const [page, setPage] = useState<ArticlePage | null>(null)
@@ -110,6 +118,7 @@ export function ArticlesPage({ onShowSources }: { onShowSources: () => void }) {
       <section className="list-column" aria-label="Danh sách bài">
         <div className="list-header">
           <CrawlBar onShowSources={onShowSources} />
+          <SummaryBar version={version} onShowSettings={onShowSettings} />
           <div className="filters">
             <label>
               Nguồn
@@ -162,6 +171,7 @@ export function ArticlesPage({ onShowSources }: { onShowSources: () => void }) {
                   <span className="row-title">{article.title}</span>
                   <span className="row-meta">
                     {article.sourceName} · {formatTime(article.publishedAt)}
+                    {article.status !== 'pending' && ` · ${STATUS_LABELS[article.status]}`}
                   </span>
                 </button>
               </li>
@@ -211,6 +221,7 @@ export function ArticlesPage({ onShowSources }: { onShowSources: () => void }) {
                 Mở bài gốc
               </button>
             </div>
+            <BriefView article={shown} onError={report} />
             <hr />
             {shown.content ? (
               shown.content.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)

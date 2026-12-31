@@ -1,6 +1,6 @@
 // Handler của US1: nguồn, crawl và bài viết (contracts/ipc.md).
 
-import type { channels } from '../../shared/ipc'
+import type { us1Channels } from '../../shared/ipc'
 import { isWebUrl } from '../../shared/url'
 import type { Crawler } from '../core/crawl/crawler'
 import type { SourcesService } from '../core/crawl/sources-service'
@@ -25,7 +25,7 @@ export function createUs1Handlers({
   runs,
   crawler,
   openExternal,
-}: Us1Dependencies): Handlers<typeof channels> {
+}: Us1Dependencies): Handlers<typeof us1Channels> {
   function findArticle(id: number) {
     const article = articles.get(id)
     if (!article) throw new AppError('NOT_FOUND', 'Không tìm thấy bài viết.')

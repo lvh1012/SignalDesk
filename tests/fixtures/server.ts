@@ -18,6 +18,7 @@ export interface FixtureRequest {
   /** Gồm cả query. */
   path: string
   headers: IncomingHttpHeaders
+  body: string
 }
 
 export type FixtureRoute = FixtureResponse | ((request: FixtureRequest) => FixtureResponse)
@@ -37,9 +38,16 @@ export async function startFixtureServer(): Promise<FixtureServer> {
   const requests: FixtureRequest[] = []
   const timers = new Set<NodeJS.Timeout>()
 
-  const server = createServer((incoming, response) => {
+  const server = createServer(async (incoming, response) => {
     const path = incoming.url ?? '/'
-    const request = { method: incoming.method ?? 'GET', path, headers: incoming.headers }
+    const chunks: Buffer[] = []
+    for await (const chunk of incoming) chunks.push(chunk as Buffer)
+    const request = {
+      method: incoming.method ?? 'GET',
+      path,
+      headers: incoming.headers,
+      body: Buffer.concat(chunks).toString(),
+    }
     requests.push(request)
 
     const route = routes.get(path) ?? routes.get(path.split('?')[0] ?? path) ?? { status: 404 }

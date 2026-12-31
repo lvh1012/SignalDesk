@@ -1,10 +1,34 @@
 // Điểm lắp ráp: nơi duy nhất được import connector cụ thể (constitution III).
 
 import type { ConnectorRegistry } from '../core/registry'
+import type { ArticleSession } from '../security/article-session'
+import { createBrowserContent } from './content-browser'
+import { createHttpContent } from './content-http'
+import { createAnthropicApiLlm } from './llm-anthropic-api'
 import { createRssSource, type Fetch } from './source-rss'
 
-export function registerConnectors(registry: ConnectorRegistry, fetch?: Fetch): void {
-  // US2 thêm `http`, `browser`, `anthropic-api`; US3 thêm `claude-code`;
-  // US5 thêm `windows-task`, chỉ trên Windows.
+export interface ConnectorDependencies {
+  fetch: Fetch
+  articleSession: ArticleSession
+  getApiKey(): Promise<string | null>
+  /** Chỉ để test e2e trỏ tới server giả. */
+  anthropicBaseUrl?: string | undefined
+}
+
+export function registerConnectors(
+  registry: ConnectorRegistry,
+  { fetch, articleSession, getApiKey, anthropicBaseUrl }: ConnectorDependencies,
+): void {
+  // US3 thêm `claude-code`; US5 thêm `windows-task`, chỉ trên Windows.
   registry.register(createRssSource(fetch))
+  registry.register(createHttpContent(articleSession))
+  registry.register(createBrowserContent(articleSession))
+  registry.register(
+    createAnthropicApiLlm({
+      getApiKey,
+      baseURL: anthropicBaseUrl,
+      // `net.fetch` dùng proxy hệ thống; SDK luôn gọi bằng chuỗi hoặc URL.
+      fetch: (input, init) => fetch(String(input), init),
+    }),
+  )
 }

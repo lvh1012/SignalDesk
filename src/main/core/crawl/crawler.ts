@@ -21,13 +21,19 @@ export interface CrawlerOptions {
   /** Gọi sau mỗi nguồn và một lần nữa khi lần crawl đã được ghi xong. */
   onProgress(progress: CrawlProgress): void
   onArticlesChanged(ids: number[]): void
+  /** Gọi khi một lần crawl đã đọc xong mọi feed, với các bài vừa thêm. */
+  onCompleted?(runId: number, trigger: CrawlTrigger, newIds: number[]): void
 }
 
 export function createCrawler(options: CrawlerOptions) {
   const { sources, articles, runs, connector, logger } = options
   let current: CrawlProgress | null = null
 
-  async function crawlSource(source: Source, result: CrawlResult): Promise<void> {
+  async function crawlSource(
+    source: Source,
+    result: CrawlResult,
+    newIds: number[],
+  ): Promise<void> {
     try {
       const { items, warnings } = await connector.fetchItems(
         source.feedUrl,
@@ -45,6 +51,7 @@ export function createCrawler(options: CrawlerOptions) {
       result.newCount += ids.length
       result.duplicateCount += duplicates
       result.skippedCount += skipped
+      newIds.push(...ids)
       if (ids.length) options.onArticlesChanged(ids)
     } catch (error) {
       const known = error instanceof SourceError
@@ -65,7 +72,13 @@ export function createCrawler(options: CrawlerOptions) {
     }
   }
 
-  async function run(runId: number, queue: Source[], progress: CrawlProgress): Promise<void> {
+  async function run(
+    runId: number,
+    trigger: CrawlTrigger,
+    queue: Source[],
+    progress: CrawlProgress,
+  ): Promise<void> {
+    const newIds: number[] = []
     const result: CrawlResult = {
       state: 'interrupted',
       newCount: 0,
@@ -78,7 +91,7 @@ export function createCrawler(options: CrawlerOptions) {
       const workers = await Promise.allSettled(
         Array.from({ length: PARALLEL_SOURCES }, async () => {
           for (let source = queue.shift(); source; source = queue.shift()) {
-            await crawlSource(source, result)
+            await crawlSource(source, result, newIds)
             progress.doneSources++
             progress.newCount = result.newCount
             options.onProgress({ ...progress })
@@ -93,6 +106,7 @@ export function createCrawler(options: CrawlerOptions) {
       runs.finish(runId, result, Date.now())
       options.onProgress({ ...progress })
     }
+    options.onCompleted?.(runId, trigger, newIds)
   }
 
   return {
@@ -102,7 +116,7 @@ export function createCrawler(options: CrawlerOptions) {
       const queue = sources.listEnabled()
       const runId = runs.start(trigger, Date.now())
       current = { doneSources: 0, totalSources: queue.length, newCount: 0 }
-      const done = run(runId, queue, current).catch((error: unknown) => {
+      const done = run(runId, trigger, queue, current).catch((error: unknown) => {
         logger.error('Lần crawl bị ngắt', {
           runId,
           error: error instanceof Error ? error : String(error),

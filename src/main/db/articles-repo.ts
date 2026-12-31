@@ -6,9 +6,11 @@ import type {
   ArticleFilter,
   ArticleItem,
   ArticlePage,
+  ArticleStatus,
   ContentFailure,
 } from '../../shared/article'
 import type { FeedItem } from '../core/ports'
+import { createBriefsRepo } from './briefs-repo'
 
 /** `canonicalUrl` do lõi chuẩn hóa; phải có ít nhất `guid` hoặc `canonicalUrl`. */
 export type NewArticle = FeedItem & { canonicalUrl: string | null }
@@ -30,6 +32,25 @@ interface DetailRow extends ItemRow {
   status_reason: string | null
 }
 
+/** Bài kèm những gì việc lấy nội dung và tóm tắt cần. */
+export interface SummaryArticle {
+  id: number
+  url: string | null
+  title: string
+  sourceName: string
+  feedUrl: string
+  publishedAt: number
+  feedContent: string
+  fullContent: string | null
+  contentFailure: ContentFailure | null
+  status: ArticleStatus
+  statusReason: string | null
+  hasBrief: boolean
+}
+
+/** Tiêu đề thay thế khi feed không ghi. */
+export const NO_TITLE = '(Không có tiêu đề)'
+
 const COLUMNS = 'a.id, a.source_id, s.name AS source_name, a.title, a.published_at, a.status'
 const FROM = 'FROM articles a JOIN sources s ON s.id = a.source_id'
 
@@ -43,6 +64,13 @@ const toItem = (row: ItemRow): ArticleItem => ({
 })
 
 export function createArticlesRepo(db: DatabaseSync) {
+  const briefs = createBriefsRepo(db)
+  const ids = (sql: string, ...values: SQLInputValue[]) =>
+    db
+      .prepare(sql)
+      .all(...values)
+      .map((row) => Number(row['id']))
+
   return {
     /** Chèn các bài chưa có, trong một transaction. */
     insertNew(
@@ -66,7 +94,7 @@ export function createArticlesRepo(db: DatabaseSync) {
             article.guid,
             article.url,
             article.canonicalUrl,
-            article.title || '(Không có tiêu đề)',
+            article.title || NO_TITLE,
             article.publishedAt ?? discoveredAt,
             discoveredAt,
             article.content,
@@ -129,7 +157,90 @@ export function createArticlesRepo(db: DatabaseSync) {
           contentKind: row.full_content === null ? 'feed' : 'full',
           contentFailure: row.content_failure,
           statusReason: row.status_reason,
+          brief: briefs.get(id),
         }
+      )
+    },
+
+    getForSummary(id: number): SummaryArticle | undefined {
+      const row = db
+        .prepare(
+          `SELECT ${COLUMNS}, s.feed_url, a.url, a.feed_content, a.full_content, a.content_failure,
+             a.status_reason,
+             EXISTS (SELECT 1 FROM briefs b WHERE b.article_id = a.id) AS has_brief
+           ${FROM} WHERE a.id = ?`,
+        )
+        .get(id) as unknown as (DetailRow & { feed_url: string; has_brief: number }) | undefined
+      return (
+        row && {
+          id: row.id,
+          url: row.url,
+          title: row.title,
+          sourceName: row.source_name,
+          feedUrl: row.feed_url,
+          publishedAt: row.published_at,
+          feedContent: row.feed_content,
+          fullContent: row.full_content,
+          contentFailure: row.content_failure,
+          status: row.status,
+          statusReason: row.status_reason,
+          hasBrief: row.has_brief === 1,
+        }
+      )
+    },
+
+    setStatus(id: number, status: ArticleStatus, reason: string | null): void {
+      db.prepare('UPDATE articles SET status = ?, status_reason = ? WHERE id = ?').run(
+        status,
+        reason,
+        id,
+      )
+    },
+
+    setFullContent(id: number, content: string): void {
+      db.prepare('UPDATE articles SET full_content = ?, content_failure = NULL WHERE id = ?').run(
+        content,
+        id,
+      )
+    },
+
+    /** Giữ nguyên toàn văn đã có: lấy lại thất bại không làm mất nội dung. */
+    setContentFailure(id: number, failure: ContentFailure): void {
+      db.prepare('UPDATE articles SET content_failure = ? WHERE id = ?').run(failure, id)
+    },
+
+    /** Trong số `candidates`, các bài chưa tóm tắt mới nhất. */
+    newestPending(candidates: readonly number[], limit: number): number[] {
+      return ids(
+        `SELECT id FROM articles WHERE status = 'pending'
+           AND id IN (SELECT value FROM json_each(?))
+         ORDER BY published_at DESC, id DESC LIMIT ?`,
+        JSON.stringify(candidates),
+        limit,
+      )
+    },
+
+    /** Mới nhất trước. */
+    pendingIds: (limit: number) =>
+      ids(
+        `SELECT id FROM articles WHERE status = 'pending' ORDER BY published_at DESC, id DESC LIMIT ?`,
+        limit,
+      ),
+
+    countPending: () =>
+      Number(
+        db.prepare(`SELECT count(*) AS total FROM articles WHERE status = 'pending'`).get()?.[
+          'total'
+        ],
+      ),
+
+    /** Gọi lúc khởi động: bài `summarizing` còn sót là của lần chạy đã bị ngắt. */
+    recoverInterrupted(): void {
+      db.exec(
+        `UPDATE articles SET status = CASE
+           WHEN EXISTS (SELECT 1 FROM briefs b WHERE b.article_id = articles.id) THEN 'summarized'
+           ELSE 'pending' END
+         WHERE status = 'summarizing'`,
       )
     },
   }

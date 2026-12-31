@@ -32,7 +32,7 @@ type ErrorCode =
 | `sources.remove` | `{ id }` | `null` | FR-003 |
 | `crawl.start` | – | `{ runId }` | FR-005, FR-009 |
 | `crawl.status` | – | `{ current: CrawlProgress \| null, recent: CrawlRun[] }` | FR-011 |
-| `summaries.status` | – | `{ current: SummaryProgress \| null }` | FR-011 |
+| `summaries.status` | – | `{ current: SummaryProgress \| null, stopReason: SummaryStopReason \| null }` | FR-011, FR-028 |
 | `articles.list` | `{ sourceId?, status?, cursor?, limit }` (`limit` 1–100) | `{ items, nextCursor }` | FR-037 |
 | `articles.get` | `{ id }` | `ArticleDetail` gồm tin ngắn | FR-017, FR-036 |
 | `articles.openOriginal` | `{ id }` | `null` | FR-036 |

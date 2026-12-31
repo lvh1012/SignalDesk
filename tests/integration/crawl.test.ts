@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SourceConnector } from '../../src/main/core/ports'
 import { createCore } from '../fixtures/core'
 import { atomFeed, rssFeed, startFixtureServer, type FixtureServer } from '../fixtures/server'
@@ -64,6 +64,20 @@ describe('crawl', () => {
 
     expect(counts).toEqual([[3, 0], ...Array.from({ length: 9 }, () => [0, 3])])
     expect(titles(core)).toEqual(['Bài 3', 'Bài 2', 'Bài 1'])
+  })
+
+  it('báo các bài mới khi lần crawl đã ghi xong', async () => {
+    server.route('/a', rssFeed([entry('1'), entry('2')]))
+    const onCompleted = vi.fn()
+    const core = open({ onCompleted })
+    await add(core, '/a')
+    const run = await core.crawl()
+    await core.crawl()
+
+    expect(onCompleted.mock.calls).toEqual([
+      [run.id, 'manual', core.articles.list({ limit: 100 }).items.map((item) => item.id).reverse()],
+      [run.id + 1, 'manual', []],
+    ])
   })
 
   it('cùng URL bài gốc từ hai nguồn chỉ tạo một bài', async () => {
