@@ -170,7 +170,7 @@ nhân trong MVP; phải có xác nhận bằng văn bản của Anthropic trư�
 ### Kết quả (2026-12-31)
 
 Cả ba giả định **đúng**, không cần phương án dự phòng. Máy thử: Windows 11 Enterprise 10.0.28000, tài khoản không
-thuộc nhóm Administrators, người dùng đang đăng nhập. Script nằm ở `spikes/windows/`.
+thuộc nhóm Administrators, người dùng đang đăng nhập. Script thử nằm ở `spikes/windows/` tại commit `b3f14bd`.
 
 **V1 — đạt.** `schtasks /create /xml`, `/run` và `/delete` đều thành công mà không cần admin, kể cả tạo folder
 `SignalDesk\`. Trigger theo thời gian tự nổ đúng giờ. Các thiết lập trong
