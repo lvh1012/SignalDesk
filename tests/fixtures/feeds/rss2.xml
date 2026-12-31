@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Tạp chí Mã Nguồn</title>
+    <link>https://manguon.example.org/</link>
+    <item>
+      <title>Runtime mới &amp; nhanh hơn</title>
+      <link>https://manguon.example.org/bai/1?utm_source=rss</link>
+      <guid isPermaLink="false">mn-1</guid>
+      <pubDate>Wed, 30 Dec 2026 08:12:00 GMT</pubDate>
+      <description><![CDATA[<p>Mô tả ngắn.</p>]]></description>
+      <content:encoded><![CDATA[<p>Đoạn một &amp; hết.</p><script>alert(1)</script><ul><li>Ý A</li><li>Ý B</li></ul><img src=x onerror="alert(1)">]]></content:encoded>
+    </item>
+    <item>
+      <title>2024</title>
+      <guid>https://manguon.example.org/bai/2</guid>
+      <dc:date>2026-12-29T10:00:00Z</dc:date>
+      <description>&lt;p&gt;Dòng một&lt;br&gt;Dòng hai &amp;eacute;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Liên kết lạ</title>
+      <link>javascript:alert(1)</link>
+      <guid isPermaLink="false">mn-3</guid>
+    </item>
+    <item>
+      <title>Liên kết tương đối</title>
+      <link>/bai/4</link>
+      <description><p>HTML <b>không escape</b></p></description>
+    </item>
+  </channel>
+</rss>

@@ -14,6 +14,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Thông báo để hiển thị: chỉ thông báo từ Main được viết cho người dùng. */
+export function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Đã xảy ra lỗi.'
+}
+
 /** Trả về dữ liệu của `Result`, ném `ApiError` khi thất bại. */
 export async function unwrap<T>(pending: Promise<Result<T>>): Promise<T> {
   const result = await pending

@@ -1,7 +1,10 @@
 // Định nghĩa mọi IPC channel và sự kiện (contracts/ipc.md). Preload tạo `window.signaldesk` từ đây.
 
-import type * as z from 'zod'
+import * as z from 'zod'
+import { articleDetailSchema, articleFilterSchema, articlePageSchema } from './article'
+import { crawlProgressSchema, crawlStatusSchema } from './crawl'
 import type { Result } from './result'
+import { sourceCreateSchema, sourceSchema, sourceUpdateSchema } from './source'
 
 /**
  * `input` được validate ở Main; object phải dùng `z.strictObject`, channel không nhận input dùng
@@ -16,8 +19,29 @@ export type ChannelMap = Record<string, ChannelDefinition>
 export type EventMap = Record<string, z.ZodType>
 
 /** Tên channel dạng `<nhóm>.<hàm>`: `sources.list` thành `window.signaldesk.sources.list()`. */
-export const channels = {} satisfies ChannelMap
-export const events = {} satisfies EventMap
+const id = z.int().positive()
+const byId = z.strictObject({ id })
+
+export const channels = {
+  'sources.list': { input: z.undefined(), output: z.array(sourceSchema) },
+  'sources.create': { input: sourceCreateSchema, output: sourceSchema },
+  'sources.update': { input: sourceUpdateSchema, output: sourceSchema },
+  'sources.setEnabled': {
+    input: z.strictObject({ id, enabled: z.boolean() }),
+    output: sourceSchema,
+  },
+  'sources.remove': { input: byId, output: z.null() },
+  'crawl.start': { input: z.undefined(), output: z.strictObject({ runId: id }) },
+  'crawl.status': { input: z.undefined(), output: crawlStatusSchema },
+  'articles.list': { input: articleFilterSchema, output: articlePageSchema },
+  'articles.get': { input: byId, output: articleDetailSchema },
+  'articles.openOriginal': { input: byId, output: z.null() },
+} satisfies ChannelMap
+
+export const events = {
+  onCrawlProgress: crawlProgressSchema,
+  onArticlesChanged: z.strictObject({ ids: z.array(id) }),
+} satisfies EventMap
 
 export function eventChannel(name: string): string {
   return `event:${name}`

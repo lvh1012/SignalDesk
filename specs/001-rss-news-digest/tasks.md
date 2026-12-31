@@ -83,30 +83,30 @@ lặp lại. Không cần cấu hình LLM. Quickstart kịch bản 1.
 
 ### Tests for User Story 1
 
-- [ ] T025 [P] [US1] Unit test chuẩn hóa URL trong `tests/unit/canonical-url.test.ts`, theo quy tắc "Chuẩn hóa URL" của data-model.md, gồm trường hợp phải giữ tham số xác định bài
-- [ ] T026 [P] [US1] Unit test connector RSS trong `tests/unit/source-rss.test.ts` với fixture `tests/fixtures/feeds/`: RSS 2.0, Atom, thiếu GUID, encoding khác UTF-8, sai định dạng một phần, HTML không phải feed
-- [ ] T027 [P] [US1] Contract test các channel `sources.*`, `crawl.*`, `articles.list`, `articles.get`, `articles.openOriginal` trong `tests/contract/us1-channels.test.ts`
-- [ ] T028 [P] [US1] Integration test trong `tests/integration/crawl.test.ts`: crawl lặp 10 lần có khởi động lại (SC-003), trùng URL giữa hai nguồn, trùng GUID khác nguồn, một nguồn lỗi (SC-005), cảnh báo khi feed sai định dạng một phần, từ chối crawl song song, xóa rồi thêm lại nguồn
+- [X] T025 [P] [US1] Unit test chuẩn hóa URL trong `tests/unit/canonical-url.test.ts`, theo quy tắc "Chuẩn hóa URL" của data-model.md, gồm trường hợp phải giữ tham số xác định bài
+- [X] T026 [P] [US1] Unit test connector RSS trong `tests/unit/source-rss.test.ts` với fixture `tests/fixtures/feeds/`: RSS 2.0, Atom, thiếu GUID, encoding khác UTF-8, sai định dạng một phần, HTML không phải feed
+- [X] T027 [P] [US1] Contract test các channel `sources.*`, `crawl.*`, `articles.list`, `articles.get`, `articles.openOriginal` trong `tests/contract/us1-channels.test.ts`
+- [X] T028 [P] [US1] Integration test trong `tests/integration/crawl.test.ts`: crawl lặp 10 lần có khởi động lại (SC-003), trùng URL giữa hai nguồn, trùng GUID khác nguồn, một nguồn lỗi (SC-005), cảnh báo khi feed sai định dạng một phần, từ chối crawl song song, xóa rồi thêm lại nguồn
 
 ### Implementation for User Story 1
 
-- [ ] T029 [US1] Tạo migration `src/main/db/migrations/001-sources-articles.ts` với bảng, ràng buộc duy nhất và chỉ mục theo data-model.md: `Source.feed_url`, `Source.enabled`, `Source.last_crawled_at`, `Source.last_error`, `Source.last_warning`, `Source.deleted_at`, `Article.source_id`, `Article.guid`, `Article.url`, `Article.canonical_url`, `Article.title`, `Article.published_at`, `Article.discovered_at`, `Article.feed_content`, `Article.full_content`, `Article.content_failure`, `Article.status`, `Article.status_reason`, `CrawlRun.trigger`, `CrawlRun.state`, `CrawlRun.started_at`, `CrawlRun.finished_at`, `CrawlRun.new_count`, `CrawlRun.duplicate_count`, `CrawlRun.skipped_count`, `CrawlRun.source_errors`, `CrawlRun.summary_stop_reason`
-- [ ] T030 [P] [US1] Schema Zod nguồn trong `src/shared/source.ts` theo data-model.md `Source.name` và `Source.feed_url`
-- [ ] T031 [P] [US1] Schema Zod bài viết, trạng thái và bộ lọc phân trang trong `src/shared/article.ts` theo data-model.md `Article.status` và `Article.content_failure`
-- [ ] T032 [P] [US1] Schema Zod lần crawl và tiến độ trong `src/shared/crawl.ts` theo data-model.md `CrawlRun.trigger`, `CrawlRun.state`, `CrawlRun.source_errors`, `CrawlRun.summary_stop_reason`
-- [ ] T033 [P] [US1] Hiện thực chuẩn hóa URL trong `src/main/core/crawl/canonical-url.ts` cho tới khi T025 đạt
-- [ ] T034 [P] [US1] Hiện thực connector `rss` trong `src/main/connectors/source-rss/index.ts` và `src/main/connectors/source-rss/parse.ts`, chuyển nội dung về văn bản thuần, cho tới khi T026 đạt
-- [ ] T035 [P] [US1] Repository nguồn trong `src/main/db/sources-repo.ts`: xóa mềm bằng data-model.md `Source.deleted_at` và khôi phục khi thêm lại cùng địa chỉ (sau T029, T030, T033)
-- [ ] T036 [P] [US1] Repository bài viết trong `src/main/db/articles-repo.ts`: chèn chống trùng trong transaction theo data-model.md `Article.guid` và `Article.canonical_url`, thời điểm đăng theo `Article.published_at` trong data-model.md, danh sách phân trang theo con trỏ (sau T029, T031, T033)
-- [ ] T037 [P] [US1] Repository lần crawl trong `src/main/db/crawl-runs-repo.ts`, gồm giới hạn số bản ghi và chuyển trạng thái khi khởi động theo data-model.md `CrawlRun.state` (sau T029, T032)
-- [ ] T038 [US1] Dịch vụ nguồn trong `src/main/core/crawl/sources-service.ts`: kiểm tra feed trước khi lưu, lấy tên mặc định, từ chối trùng và chỉ ra nguồn đang có (FR-001 đến FR-003; sau T035, T034)
-- [ ] T039 [US1] Bộ điều phối crawl trong `src/main/core/crawl/crawler.ts`: 5 nguồn song song, khóa chỉ giữ tới khi đọc xong feed, cô lập lỗi, ghi data-model.md `Source.last_error` và `Source.last_warning`, đếm mới/trùng/bỏ qua, phát tiến độ (FR-005, FR-009 đến FR-011, FR-018 đến FR-020; sau T036, T037)
-- [ ] T040 [US1] Đăng ký connector `rss` trong `src/main/connectors/register.ts` và khôi phục trạng thái dở dang lúc khởi động trong `src/main/index.ts`
-- [ ] T041 [US1] Thêm channel của US1 cùng sự kiện `onCrawlProgress` và `onArticlesChanged` vào `src/shared/ipc.ts`, handler trong `src/main/ipc/us1-handlers.ts` và expose trong `src/preload/index.ts`, cho tới khi T027 đạt; `openOriginal` nhận `id` và chỉ mở `http` hoặc `https`
-- [ ] T042 [P] [US1] Màn hình Nguồn trong `src/renderer/features/sources/SourcesPage.tsx`: danh sách, form thêm/sửa, bật/tắt, xác nhận xóa, trạng thái, lỗi và cảnh báo gần nhất (FR-004)
-- [ ] T043 [P] [US1] Màn hình Tin trong `src/renderer/features/articles/ArticlesPage.tsx`: danh sách, lọc theo nguồn và trạng thái, chi tiết bài dạng văn bản thuần, mở bài gốc (FR-037)
-- [ ] T044 [P] [US1] Nút crawl, tiến độ và kết quả lần crawl gần nhất trong `src/renderer/features/articles/CrawlBar.tsx` (FR-011)
-- [ ] T045 [US1] Ghép ba phần giao diện vào `src/renderer/App.tsx` và viết `tests/e2e/us1-sources-crawl.spec.ts` theo quickstart kịch bản 1
+- [X] T029 [US1] Tạo migration `src/main/db/migrations/001-sources-articles.ts` với bảng, ràng buộc duy nhất và chỉ mục theo data-model.md: `Source.feed_url`, `Source.enabled`, `Source.last_crawled_at`, `Source.last_error`, `Source.last_warning`, `Source.deleted_at`, `Article.source_id`, `Article.guid`, `Article.url`, `Article.canonical_url`, `Article.title`, `Article.published_at`, `Article.discovered_at`, `Article.feed_content`, `Article.full_content`, `Article.content_failure`, `Article.status`, `Article.status_reason`, `CrawlRun.trigger`, `CrawlRun.state`, `CrawlRun.started_at`, `CrawlRun.finished_at`, `CrawlRun.new_count`, `CrawlRun.duplicate_count`, `CrawlRun.skipped_count`, `CrawlRun.source_errors`, `CrawlRun.summary_stop_reason`
+- [X] T030 [P] [US1] Schema Zod nguồn trong `src/shared/source.ts` theo data-model.md `Source.name` và `Source.feed_url`
+- [X] T031 [P] [US1] Schema Zod bài viết, trạng thái và bộ lọc phân trang trong `src/shared/article.ts` theo data-model.md `Article.status` và `Article.content_failure`
+- [X] T032 [P] [US1] Schema Zod lần crawl và tiến độ trong `src/shared/crawl.ts` theo data-model.md `CrawlRun.trigger`, `CrawlRun.state`, `CrawlRun.source_errors`, `CrawlRun.summary_stop_reason`
+- [X] T033 [P] [US1] Hiện thực chuẩn hóa URL trong `src/main/core/crawl/canonical-url.ts` cho tới khi T025 đạt
+- [X] T034 [P] [US1] Hiện thực connector `rss` trong `src/main/connectors/source-rss/index.ts` và `src/main/connectors/source-rss/parse.ts`, chuyển nội dung về văn bản thuần, cho tới khi T026 đạt
+- [X] T035 [P] [US1] Repository nguồn trong `src/main/db/sources-repo.ts`: xóa mềm bằng data-model.md `Source.deleted_at` và khôi phục khi thêm lại cùng địa chỉ (sau T029, T030, T033)
+- [X] T036 [P] [US1] Repository bài viết trong `src/main/db/articles-repo.ts`: chèn chống trùng trong transaction theo data-model.md `Article.guid` và `Article.canonical_url`, thời điểm đăng theo `Article.published_at` trong data-model.md, danh sách phân trang theo con trỏ (sau T029, T031, T033)
+- [X] T037 [P] [US1] Repository lần crawl trong `src/main/db/crawl-runs-repo.ts`, gồm giới hạn số bản ghi và chuyển trạng thái khi khởi động theo data-model.md `CrawlRun.state` (sau T029, T032)
+- [X] T038 [US1] Dịch vụ nguồn trong `src/main/core/crawl/sources-service.ts`: kiểm tra feed trước khi lưu, lấy tên mặc định, từ chối trùng và chỉ ra nguồn đang có (FR-001 đến FR-003; sau T035, T034)
+- [X] T039 [US1] Bộ điều phối crawl trong `src/main/core/crawl/crawler.ts`: 5 nguồn song song, khóa chỉ giữ tới khi đọc xong feed, cô lập lỗi, ghi data-model.md `Source.last_error` và `Source.last_warning`, đếm mới/trùng/bỏ qua, phát tiến độ (FR-005, FR-009 đến FR-011, FR-018 đến FR-020; sau T036, T037)
+- [X] T040 [US1] Đăng ký connector `rss` trong `src/main/connectors/register.ts` và khôi phục trạng thái dở dang lúc khởi động trong `src/main/index.ts`
+- [X] T041 [US1] Thêm channel của US1 cùng sự kiện `onCrawlProgress` và `onArticlesChanged` vào `src/shared/ipc.ts`, handler trong `src/main/ipc/us1-handlers.ts` và expose trong `src/preload/index.ts`, cho tới khi T027 đạt; `openOriginal` nhận `id` và chỉ mở `http` hoặc `https`
+- [X] T042 [P] [US1] Màn hình Nguồn trong `src/renderer/features/sources/SourcesPage.tsx`: danh sách, form thêm/sửa, bật/tắt, xác nhận xóa, trạng thái, lỗi và cảnh báo gần nhất (FR-004)
+- [X] T043 [P] [US1] Màn hình Tin trong `src/renderer/features/articles/ArticlesPage.tsx`: danh sách, lọc theo nguồn và trạng thái, chi tiết bài dạng văn bản thuần, mở bài gốc (FR-037)
+- [X] T044 [P] [US1] Nút crawl, tiến độ và kết quả lần crawl gần nhất trong `src/renderer/features/articles/CrawlBar.tsx` (FR-011)
+- [X] T045 [US1] Ghép ba phần giao diện vào `src/renderer/App.tsx` và viết `tests/e2e/us1-sources-crawl.spec.ts` theo quickstart kịch bản 1
 
 **Checkpoint**: trình đọc RSS gộp dùng được, chưa cần LLM
 
