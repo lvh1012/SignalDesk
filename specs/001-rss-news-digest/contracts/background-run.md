@@ -46,8 +46,10 @@ cần thiết vì `schtasks` không có cờ cho một số thiết lập dướ
 | `ExecutionTimeLimit` | `PT0S` | không bị dừng khi tiến trình trở thành giao diện; thời gian chạy nền được giới hạn bởi hạn mức chờ và timeout của connector |
 | `DisallowStartIfOnBatteries`, `StopIfGoingOnBatteries` | false | vẫn chạy trên laptop dùng pin |
 | `WakeToRun` | false | không đánh thức máy |
+| `Priority` | 4 | mặc định 7 chạy below normal, làm giao diện chậm khi tiến trình nền mở cửa sổ |
 
-Task được ghi lại khi đổi chu kỳ và khi đường dẫn ứng dụng thay đổi sau cập nhật.
+Task được ghi lại khi đổi chu kỳ và khi đường dẫn ứng dụng thay đổi sau cập nhật. Đường dẫn được so lúc mở giao
+diện, với giá trị đã lưu khi tạo task. XML không ghi `UserId`: Task Scheduler điền tài khoản đang tạo task.
 
 ## Gỡ bỏ
 

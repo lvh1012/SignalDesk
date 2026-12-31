@@ -346,6 +346,8 @@ export function createSummaryQueue(options: SummaryQueueOptions) {
       for (const controller of refetching.values()) controller.abort()
       refetching.clear()
       drop((job) => !origin || job.origin === origin)
+      // Việc đang chạy vừa bị bỏ không còn tự gọi `pump` khi kết thúc.
+      pump()
       settle()
       report()
     },

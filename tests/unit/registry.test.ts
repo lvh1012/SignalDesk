@@ -48,13 +48,17 @@ describe('ConnectorRegistry', () => {
     expect(() => registry.register(llm('rss'))).not.toThrow()
   })
 
-  it('điểm lắp ráp đăng ký connector của US1 đến US3', () => {
+  it('điểm lắp ráp đăng ký connector của US1 đến US5, lịch chỉ có trên Windows', () => {
     const registry = new ConnectorRegistry()
     registerConnectors(registry, {
       fetch: async () => new Response(),
       articleSession: { fetch: async () => new Response(), allowPrivateHost: () => () => {} },
       getApiKey: async () => null,
+      backgroundCommand: { command: 'SignalDesk.exe', args: ['--background-crawl'] },
     })
+    expect(registry.list('scheduler').map((item) => item.id)).toEqual(
+      process.platform === 'win32' ? ['windows-task'] : [],
+    )
     expect(registry.list('source').map((item) => item.id)).toEqual(['rss'])
     expect(registry.list('content').map((item) => item.id)).toEqual(['http', 'browser'])
     expect(registry.list('llm').map((item) => item.id)).toEqual(['anthropic-api', 'claude-code'])

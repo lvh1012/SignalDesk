@@ -188,7 +188,7 @@ chưa đóng gói; bản đóng gói và trường hợp ngủ máy kiểm tra �
 
 - `app.exit()` không ghi file `Local State`. Gọi ngay sau lần mã hóa đầu tiên thì khóa của `safeStorage` bị mất và
   không giải mã lại được. Thoát bằng `app.quit()` sau khi đã ghi dữ liệu (T055, T091).
-- Task mặc định có `Priority` 7 nên tiến trình chạy ở mức below normal, kể cả khi sau đó nó mở giao diện. Contract
-  chưa quy định `Priority`; quyết định ở T090.
+- Task mặc định có `Priority` 7 nên tiến trình chạy ở mức below normal, kể cả khi sau đó nó mở giao diện. Đã chọn
+  4 (class `NORMAL`, I/O và memory priority thường), ghi trong contracts/background-run.md.
 - `claude --help` không liệt kê `--system-prompt-file` dù cờ này chạy được, nên không dùng output của `--help` để
   kết luận thiếu cờ này (T079).

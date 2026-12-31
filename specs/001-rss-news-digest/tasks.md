@@ -218,18 +218,18 @@ trong lúc ứng dụng tắt. Quickstart kịch bản 5.
 
 ### Tests for User Story 5
 
-- [ ] T088 [P] [US5] Unit test XML của task và connector trong `tests/unit/scheduler-windows.test.ts`, với `schtasks` giả: mọi thiết lập trong contracts/background-run.md, ký tự đặc biệt trong đường dẫn, tạo hoặc xóa thất bại
-- [ ] T089 [P] [US5] Integration test trong `tests/integration/background-mode.test.ts` cho bảng "Khi đã có tiến trình đang chạy", quy tắc đóng cửa sổ với việc `scheduled` và `manual`, và điều kiện thoát trong contracts/background-run.md
+- [X] T088 [P] [US5] Unit test XML của task và connector trong `tests/unit/scheduler-windows.test.ts`, với `schtasks` giả: mọi thiết lập trong contracts/background-run.md, ký tự đặc biệt trong đường dẫn, tạo hoặc xóa thất bại
+- [X] T089 [P] [US5] Integration test trong `tests/integration/background-mode.test.ts` cho bảng "Khi đã có tiến trình đang chạy", quy tắc đóng cửa sổ với việc `scheduled` và `manual`, và điều kiện thoát trong contracts/background-run.md
 
 ### Implementation for User Story 5
 
-- [ ] T090 [P] [US5] Connector `windows-task` trong `src/main/connectors/scheduler-windows/index.ts` và `src/main/connectors/scheduler-windows/task-xml.ts`, cho tới khi T088 đạt
-- [ ] T091 [P] [US5] Quyết định chế độ và vòng đời tiến trình trong `src/main/app-lifecycle.ts`: `--background-crawl`, chuyển từ nền sang giao diện, đóng cửa sổ, mã thoát, cho tới khi T089 đạt
-- [ ] T092 [US5] Dịch vụ lịch trong `src/main/core/settings/schedule-service.ts` theo data-model.md `Settings.schedule.enabled` và `Settings.schedule.intervalMinutes`: bật, tắt, hoàn tác khi thất bại, ghi lại task khi đường dẫn ứng dụng đổi (FR-006 đến FR-008; sau T090)
-- [ ] T093 [US5] Nối vòng đời và dịch vụ lịch vào `src/main/index.ts`, đăng ký connector chỉ trên Windows trong `src/main/connectors/register.ts`, ghi data-model.md `CrawlRun.trigger` cho lần chạy nền (sau T091, T092)
-- [ ] T094 [US5] Cho `settings.update` gọi dịch vụ lịch và trả `SCHEDULER_FAILED` khi lỗi, trong `src/main/ipc/us2-handlers.ts`, bổ sung ca kiểm thử vào `tests/contract/us2-channels.test.ts`
-- [ ] T095 [US5] Thêm phần crawl tự động vào `src/renderer/features/settings/SettingsPage.tsx`: bật/tắt, chu kỳ, thông báo chạy nền, trạng thái không khả dụng ngoài Windows; hiển thị lỗi của lần crawl nền trong `src/renderer/features/articles/CrawlBar.tsx` (FR-008, FR-011)
-- [ ] T096 [US5] Cấu hình đóng gói `electron-builder.yml` (NSIS theo người dùng, tắt fuse `runAsNode` và `nodeCliInspect` qua `electronFuses`) và `build/installer.nsh` xóa task khi gỡ, giữ khi cập nhật
+- [X] T090 [P] [US5] Connector `windows-task` trong `src/main/connectors/scheduler-windows/index.ts` và `src/main/connectors/scheduler-windows/task-xml.ts`, cho tới khi T088 đạt
+- [X] T091 [P] [US5] Quyết định chế độ và vòng đời tiến trình trong `src/main/app-lifecycle.ts`: `--background-crawl`, chuyển từ nền sang giao diện, đóng cửa sổ, mã thoát, cho tới khi T089 đạt
+- [X] T092 [US5] Dịch vụ lịch trong `src/main/core/settings/schedule-service.ts` theo data-model.md `Settings.schedule.enabled` và `Settings.schedule.intervalMinutes`: bật, tắt, hoàn tác khi thất bại, ghi lại task khi đường dẫn ứng dụng đổi (FR-006 đến FR-008; sau T090)
+- [X] T093 [US5] Nối vòng đời và dịch vụ lịch vào `src/main/index.ts`, đăng ký connector chỉ trên Windows trong `src/main/connectors/register.ts`, ghi data-model.md `CrawlRun.trigger` cho lần chạy nền (sau T091, T092)
+- [X] T094 [US5] Cho `settings.update` gọi dịch vụ lịch và trả `SCHEDULER_FAILED` khi lỗi, trong `src/main/ipc/us2-handlers.ts`, bổ sung ca kiểm thử vào `tests/contract/us2-channels.test.ts`
+- [X] T095 [US5] Thêm phần crawl tự động vào `src/renderer/features/settings/SettingsPage.tsx`: bật/tắt, chu kỳ, thông báo chạy nền, trạng thái không khả dụng ngoài Windows; hiển thị lỗi của lần crawl nền trong `src/renderer/features/articles/CrawlBar.tsx` (FR-008, FR-011)
+- [X] T096 [US5] Cấu hình đóng gói `electron-builder.yml` (NSIS theo người dùng, tắt fuse `runAsNode` và `nodeCliInspect` qua `electronFuses`) và `build/installer.nsh` xóa task khi gỡ, giữ khi cập nhật
 - [ ] T097 [US5] 🪟 Cài bản đóng gói trên Windows 11 và chạy quickstart kịch bản 5, gồm ngủ máy và gỡ ứng dụng; ghi kết quả vào `specs/001-rss-news-digest/validation.md`
 
 **Checkpoint**: mọi user story hoạt động độc lập

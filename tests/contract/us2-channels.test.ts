@@ -2,12 +2,15 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SchedulerError } from '../../src/main/core/errors'
 import { ConnectorRegistry } from '../../src/main/core/registry'
+import { createScheduleService } from '../../src/main/core/settings/schedule-service'
 import { registerHandlers, type SenderEvent } from '../../src/main/ipc/router'
 import { createUs2Handlers } from '../../src/main/ipc/us2-handlers'
 import { createSecretStore } from '../../src/main/security/secret-store'
 import { events, us2Channels } from '../../src/shared/ipc'
 import type { Result } from '../../src/shared/result'
+import { fakeScheduler } from '../fixtures/scheduler'
 import { createSummaryCore, fakeLlm } from '../fixtures/summary'
 
 type Listener = (event: SenderEvent, ...args: unknown[]) => Promise<Result<unknown>>
@@ -28,6 +31,7 @@ const crypto = {
 let dir: string
 let core: ReturnType<typeof createSummaryCore>
 let secrets: ReturnType<typeof createSecretStore>
+let scheduler: ReturnType<typeof fakeScheduler>
 let articleId: number
 const listeners = new Map<string, Listener>()
 const responses: string[] = []
@@ -44,10 +48,12 @@ beforeEach(() => {
   registry.register(keyless)
   articleId = core.addArticles(3)[0]!
   responses.length = 0
+  scheduler = fakeScheduler()
+  const schedule = createScheduleService({ settings: core.settings, scheduler, appPath: 'x' })
   registerHandlers(
     { handle: (channel, listener) => void listeners.set(channel, listener) },
     us2Channels,
-    createUs2Handlers({ ...core, secrets, registry }),
+    createUs2Handlers({ ...core, schedule, secrets, registry }),
     { allowedOrigin: 'app://bundle', logger: core.logger },
   )
 })
@@ -167,7 +173,26 @@ describe('contract: channel của US2', () => {
       'schedule.intervalMinutes': 60,
       hasApiKey: false,
       apiKeyHint: null,
+      scheduleAvailable: true,
     })
+  })
+
+  it('settings.update bật lịch qua dịch vụ lịch', async () => {
+    await expect(data('settings.update', { 'schedule.enabled': true })).resolves.toMatchObject({
+      'schedule.enabled': true,
+    })
+    expect(scheduler.enable).toHaveBeenCalledWith(60)
+  })
+
+  it('lịch không tạo được thì trả SCHEDULER_FAILED và không lưu gì', async () => {
+    scheduler.enable.mockRejectedValue(new SchedulerError('Access is denied'))
+    const before = snapshot()
+    await expect(
+      invoke('settings.update', { 'schedule.enabled': true, 'summary.auto': false }),
+    ).resolves.toMatchObject(error('SCHEDULER_FAILED'))
+    expect(snapshot()).toBe(before)
+    expect(core.logger.error).toHaveBeenCalled()
+    expect(responses.join()).not.toContain('Access is denied')
   })
 
   it('lưu key đầu tiên tự chọn phương thức; key không xuất hiện trong phản hồi nào', async () => {

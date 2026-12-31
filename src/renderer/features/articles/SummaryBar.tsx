@@ -6,7 +6,7 @@ import type { SummaryStopReason } from '../../../shared/llm'
 import { api, errorMessage, unwrap } from '../../lib/api'
 import { formatTime } from '../../lib/format'
 
-const STOP_MESSAGES: Record<SummaryStopReason, string> = {
+export const STOP_MESSAGES: Record<SummaryStopReason, string> = {
   auth: 'Đã dừng tóm tắt: API key không hợp lệ hoặc đã hết hạn.',
   billing: 'Đã dừng tóm tắt: tài khoản đã hết credit hoặc chạm giới hạn chi tiêu.',
   model_unavailable: 'Đã dừng tóm tắt: tài khoản không dùng được model đã chọn.',

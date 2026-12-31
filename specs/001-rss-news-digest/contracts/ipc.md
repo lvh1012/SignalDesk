@@ -45,7 +45,7 @@ type ErrorCode =
 | `template.get` | – | `Template` | FR-030 |
 | `template.save` | `Template` | `Template` | FR-031, FR-032 |
 | `template.reset` | – | `Template` | FR-035 |
-| `settings.get` | – | `Settings` gồm `hasApiKey`, `apiKeyHint` | FR-033, FR-038 |
+| `settings.get` | – | `Settings` gồm `hasApiKey`, `apiKeyHint`, `scheduleAvailable` | FR-006, FR-033, FR-038 |
 | `settings.update` | một phần `Settings` | `Settings` | FR-006, FR-023, FR-024, FR-033, FR-042 |
 | `llm.setApiKey` | `{ apiKey }` | `{ hint }` | FR-038 |
 | `llm.clearApiKey` | – | `null` | FR-038 |
@@ -58,6 +58,8 @@ type ErrorCode =
 - `setApiKey` đặt `llm.method` thành connector có `usesApiKey` nếu đang là null. `clearApiKey` đưa `llm.method` về null
   nếu connector đang chọn cần API key. Không trường hợp nào chuyển từ phương thức này sang phương thức khác.
 - `settings.update` và `testConnection` kiểm tra `method` có trong registry; không có thì trả `INVALID_INPUT`.
+- `settings.update` đụng tới `schedule.*` thì cập nhật task trước; thất bại trả `SCHEDULER_FAILED` và không lưu
+  trường nào.
 - `refetch` lấy lại toàn văn; thành công thì đưa bài vào hàng đợi để tạo lại tin ngắn. Kết quả báo qua
   `onArticlesChanged`.
 - Hộp thoại xác nhận (xóa nguồn, tóm tắt tất cả, khôi phục template) hiển thị ở Renderer.

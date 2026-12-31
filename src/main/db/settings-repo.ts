@@ -51,6 +51,9 @@ export function createSettingsRepo(db: DatabaseSync) {
       }
       return get()
     },
+    /** Đường dẫn đã ghi vào task nền. Không thuộc `Settings` vì người dùng không chỉnh. */
+    getTaskPath: (): unknown => read('schedule.taskPath'),
+    setTaskPath: (path: string): void => write('schedule.taskPath', path),
     getTemplate,
     saveTemplate(template: Template): Template {
       write('template', templateSchema.parse(template))

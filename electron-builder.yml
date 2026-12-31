@@ -1,0 +1,22 @@
+appId: com.signaldesk.app
+productName: SignalDesk
+
+directories:
+  output: dist
+
+files:
+  - out/**
+  - package.json
+
+# Không cho chạy file exe của ứng dụng như Node hay gắn trình gỡ lỗi vào (research.md R9).
+electronFuses:
+  runAsNode: false
+  enableNodeCliInspectArguments: false
+
+win:
+  target: nsis
+
+# Cài theo người dùng nên không cần quyền admin. `build/installer.nsh` được nạp tự động.
+nsis:
+  oneClick: true
+  perMachine: false
