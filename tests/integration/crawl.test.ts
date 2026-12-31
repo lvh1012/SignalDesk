@@ -258,7 +258,10 @@ describe('crawl', () => {
 
   it('giữ 200 lần crawl gần nhất', () => {
     const core = open()
+    // Một transaction, vì ghi riêng từng lần phải chờ đĩa và quá 5 giây trên runner CI.
+    core.db.exec('BEGIN')
     for (let i = 0; i < 205; i++) core.runs.start('manual', i)
+    core.db.exec('COMMIT')
 
     const runs = core.runs.recent(500)
     expect(runs).toHaveLength(200)
