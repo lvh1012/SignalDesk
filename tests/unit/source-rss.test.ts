@@ -77,6 +77,18 @@ describe('connector rss', () => {
     ])
   })
 
+  it('Atom của YouTube: lấy mô tả video trong media:group', async () => {
+    server.route('/feed', {
+      body:
+        '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">' +
+        '<title>Kênh</title><entry><id>v</id><title>Video</title><media:group>' +
+        '<media:description>Dòng một: a &amp; b &lt; c\nDòng hai</media:description>' +
+        '</media:group></entry></feed>',
+    })
+    const { items } = await fetchItems(server.url('/feed'))
+    expect(items[0]!.content).toBe('Dòng một: a & b < c\nDòng hai')
+  })
+
   it('mục thiếu GUID và URL vẫn được trả về để lõi đếm số bỏ qua', async () => {
     const { items } = await fetchItems(serve('no-guid.xml'))
     expect(items.map(({ guid, url }) => [guid, url])).toEqual([

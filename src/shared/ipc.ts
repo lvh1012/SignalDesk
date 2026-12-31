@@ -2,8 +2,11 @@
 
 import * as z from 'zod'
 import { articleDetailSchema, articleFilterSchema, articlePageSchema } from './article'
+import { summaryProgressSchema, summaryStatusSchema } from './brief'
 import { crawlProgressSchema, crawlStatusSchema } from './crawl'
+import { SUMMARY_STOP_REASONS } from './llm'
 import type { Result } from './result'
+import { settingsUpdateSchema, settingsViewSchema } from './settings'
 import { sourceCreateSchema, sourceSchema, sourceUpdateSchema } from './source'
 
 /**
@@ -22,7 +25,10 @@ export type EventMap = Record<string, z.ZodType>
 const id = z.int().positive()
 const byId = z.strictObject({ id })
 
-export const channels = {
+const count = z.int().nonnegative()
+const method = z.string().min(1).max(50)
+
+export const us1Channels = {
   'sources.list': { input: z.undefined(), output: z.array(sourceSchema) },
   'sources.create': { input: sourceCreateSchema, output: sourceSchema },
   'sources.update': { input: sourceUpdateSchema, output: sourceSchema },
@@ -38,9 +44,43 @@ export const channels = {
   'articles.openOriginal': { input: byId, output: z.null() },
 } satisfies ChannelMap
 
+export const us2Channels = {
+  'summaries.status': { input: z.undefined(), output: summaryStatusSchema },
+  'summaries.run': { input: z.strictObject({ articleId: id }), output: z.null() },
+  'summaries.countPending': { input: z.undefined(), output: z.strictObject({ count }) },
+  'summaries.runAllPending': {
+    input: z.strictObject({ confirmedCount: z.int().positive() }),
+    output: z.strictObject({ queued: count }),
+  },
+  'summaries.cancel': { input: z.undefined(), output: z.null() },
+  'settings.get': { input: z.undefined(), output: settingsViewSchema },
+  'settings.update': { input: settingsUpdateSchema, output: settingsViewSchema },
+  'llm.setApiKey': {
+    input: z.strictObject({ apiKey: z.string().trim().min(8).max(500) }),
+    output: z.strictObject({ hint: z.string() }),
+  },
+  'llm.clearApiKey': { input: z.undefined(), output: z.null() },
+  'llm.listMethods': {
+    input: z.undefined(),
+    output: z.array(
+      z.strictObject({ id: method, displayName: z.string(), usesApiKey: z.boolean() }),
+    ),
+  },
+  'llm.testConnection': {
+    input: z.strictObject({ method }),
+    output: z.strictObject({ ready: z.literal(true) }),
+  },
+  'articles.refetch': { input: byId, output: z.null() },
+  'articles.verifyInApp': { input: byId, output: z.null() },
+} satisfies ChannelMap
+
+export const channels = { ...us1Channels, ...us2Channels }
+
 export const events = {
   onCrawlProgress: crawlProgressSchema,
   onArticlesChanged: z.strictObject({ ids: z.array(id) }),
+  onSummaryProgress: summaryProgressSchema,
+  onSummaryStopped: z.strictObject({ reason: z.enum(SUMMARY_STOP_REASONS) }),
 } satisfies EventMap
 
 export function eventChannel(name: string): string {

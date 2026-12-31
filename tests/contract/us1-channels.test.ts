@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerHandlers, type SenderEvent } from '../../src/main/ipc/router'
 import { createUs1Handlers } from '../../src/main/ipc/us1-handlers'
-import { channels, events } from '../../src/shared/ipc'
+import { events, us1Channels } from '../../src/shared/ipc'
 import type { Result } from '../../src/shared/result'
 import { createCore } from '../fixtures/core'
 import { rssFeed, startFixtureServer, type FixtureServer } from '../fixtures/server'
@@ -44,7 +44,7 @@ beforeEach(async () => {
   openExternal = vi.fn(async () => {})
   registerHandlers(
     { handle: (channel, listener) => void listeners.set(channel, listener) },
-    channels,
+    us1Channels,
     createUs1Handlers({ ...core, openExternal }),
     { allowedOrigin: 'app://bundle', logger: core.logger },
   )
@@ -55,12 +55,12 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-function invoke(channel: keyof typeof channels, input?: unknown, event = APP) {
+function invoke(channel: keyof typeof us1Channels, input?: unknown, event = APP) {
   return listeners.get(channel)!(event, input)
 }
 
 async function data<T = Record<string, unknown>>(
-  channel: keyof typeof channels,
+  channel: keyof typeof us1Channels,
   input?: unknown,
 ): Promise<T> {
   const result = await invoke(channel, input)
@@ -88,7 +88,7 @@ const snapshot = () =>
 
 const error = (code: string) => ({ ok: false, error: { code } })
 
-const VALID: Record<keyof typeof channels, unknown> = {
+const VALID: Record<keyof typeof us1Channels, unknown> = {
   'sources.list': undefined,
   'sources.create': { feedUrl: 'https://example.com/f' },
   'sources.update': { id: 1, name: 'Tên' },
@@ -101,7 +101,7 @@ const VALID: Record<keyof typeof channels, unknown> = {
   'articles.openOriginal': { id: 1 },
 }
 
-const WRONG_TYPE: [keyof typeof channels, unknown][] = [
+const WRONG_TYPE: [keyof typeof us1Channels, unknown][] = [
   ['sources.list', {}],
   ['sources.create', { feedUrl: 'file:///c:/a' }],
   ['sources.create', { feedUrl: 'https://example.com/f', name: 'x'.repeat(201) }],
@@ -123,7 +123,12 @@ const WRONG_TYPE: [keyof typeof channels, unknown][] = [
 describe('contract: channel của US1', () => {
   it('định nghĩa đúng các channel và sự kiện của contracts/ipc.md', () => {
     expect([...listeners.keys()]).toEqual(Object.keys(VALID))
-    expect(Object.keys(events)).toEqual(['onCrawlProgress', 'onArticlesChanged'])
+    expect(Object.keys(events)).toEqual([
+      'onCrawlProgress',
+      'onArticlesChanged',
+      'onSummaryProgress',
+      'onSummaryStopped',
+    ])
   })
 
   it.each(WRONG_TYPE)('%s từ chối %j và không đổi database', async (channel, input) => {
@@ -140,7 +145,7 @@ describe('contract: channel của US1', () => {
       await seed()
       const before = snapshot()
       await expect(
-        invoke(channel as keyof typeof channels, { ...(input as object), thua: 1 }),
+        invoke(channel as keyof typeof us1Channels, { ...(input as object), thua: 1 }),
       ).resolves.toMatchObject(error('INVALID_INPUT'))
       expect(snapshot()).toBe(before)
       expect(openExternal).not.toHaveBeenCalled()
@@ -151,7 +156,7 @@ describe('contract: channel của US1', () => {
     await seed()
     const before = snapshot()
     await expect(
-      invoke(channel as keyof typeof channels, input, {
+      invoke(channel as keyof typeof us1Channels, input, {
         senderFrame: { origin: 'https://example.com' },
       }),
     ).resolves.toMatchObject(error('INVALID_INPUT'))

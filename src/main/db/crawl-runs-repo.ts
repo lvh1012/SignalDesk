@@ -2,6 +2,7 @@
 
 import type { DatabaseSync } from 'node:sqlite'
 import type { CrawlRun, CrawlTrigger, SourceFailure } from '../../shared/crawl'
+import type { SummaryStopReason } from '../../shared/llm'
 
 const KEPT_RUNS = 200
 
@@ -63,6 +64,9 @@ export function createCrawlRunsRepo(db: DatabaseSync) {
         JSON.stringify(result.sourceErrors),
         id,
       )
+    },
+    setSummaryStopReason(id: number, reason: SummaryStopReason): void {
+      db.prepare('UPDATE crawl_runs SET summary_stop_reason = ? WHERE id = ?').run(reason, id)
     },
     /** Gọi lúc khởi động: bản ghi `running` còn sót là của lần chạy đã bị ngắt. */
     interruptRunning(at: number): void {

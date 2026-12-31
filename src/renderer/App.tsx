@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArticlesPage } from './features/articles/ArticlesPage'
+import { SettingsPage } from './features/settings/SettingsPage'
 import { SourcesPage } from './features/sources/SourcesPage'
 
 const SCREENS = [
@@ -33,9 +34,14 @@ export function App() {
         </ul>
       </nav>
       {screen.id === 'articles' ? (
-        <ArticlesPage onShowSources={() => setScreen(SCREENS[1])} />
+        <ArticlesPage
+          onShowSources={() => setScreen(SCREENS[1])}
+          onShowSettings={() => setScreen(SCREENS[3])}
+        />
       ) : screen.id === 'sources' ? (
         <SourcesPage />
+      ) : screen.id === 'settings' ? (
+        <SettingsPage />
       ) : (
         <main className="placeholder">
           <h1>{screen.label}</h1>

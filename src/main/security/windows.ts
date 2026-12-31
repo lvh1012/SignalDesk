@@ -63,8 +63,15 @@ export function createExternalWindow(options: {
     width: 1000,
     height: 750,
     show: options.show,
-    webPreferences: { ...SECURE_PREFERENCES, partition: options.partition },
+    webPreferences: {
+      ...SECURE_PREFERENCES,
+      partition: options.partition,
+      // Hộp thoại của trang trong cửa sổ ẩn sẽ treo lượt tải.
+      disableDialogs: !options.show,
+    },
   })
+  // Trang không được chặn việc rời đi hay đóng cửa sổ bằng `beforeunload`.
+  window.webContents.on('will-prevent-unload', (event) => event.preventDefault())
   restrict(
     window.webContents,
     ({ url, isMainFrame }) => isWebUrl(url) || (!isMainFrame && IN_PAGE_URL.test(url)),

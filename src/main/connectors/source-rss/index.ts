@@ -1,9 +1,10 @@
 // Connector nguồn RSS 2.0 và Atom (contracts/connectors.md).
 
 import { isWebUrl } from '../../../shared/url'
+import { decodeText } from '../../core/content/decode'
 import { SourceError } from '../../core/errors'
 import type { SourceConnector } from '../../core/ports'
-import { decodeFeed, parseFeed, type Feed } from './parse'
+import { parseFeed, type Feed } from './parse'
 
 const MAX_BYTES = 10 * 1024 * 1024
 const TIMEOUT_MS = 15_000
@@ -37,7 +38,7 @@ async function download(fetch: Fetch, url: string, signal: AbortSignal): Promise
       if (size > MAX_BYTES) throw new SourceError('network', 'feed lớn hơn 10 MB')
       chunks.push(chunk)
     }
-    const xml = decodeFeed(Buffer.concat(chunks), response.headers.get('content-type'))
+    const xml = decodeText(Buffer.concat(chunks), response.headers.get('content-type'))
     return parseFeed(xml, response.url || url)
   } catch (error) {
     if (error instanceof SourceError) throw error

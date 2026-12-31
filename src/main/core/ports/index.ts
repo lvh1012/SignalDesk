@@ -66,6 +66,8 @@ export interface LlmConnector extends Connector {
   readonly displayName: string
   /** Phương thức dùng API key; được chọn tự động khi người dùng lưu key đầu tiên. */
   readonly usesApiKey: boolean
+  /** Số bài hàng đợi được gọi song song. */
+  readonly concurrency: number
   /** Ném LlmError nếu chưa sẵn sàng, gồm cả khi tài khoản không dùng được model này. */
   checkReady(model: ModelId, signal: AbortSignal): Promise<void>
   generate(request: LlmRequest, signal: AbortSignal): Promise<LlmResponse>
