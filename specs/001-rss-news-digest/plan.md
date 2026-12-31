@@ -123,7 +123,6 @@ tests/
 
 build/installer.nsh             # Gỡ task nền khi gỡ ứng dụng
 electron-builder.yml
-spikes/windows/                 # Kiểm chứng V1–V3, xóa khi hoàn thiện
 ```
 
 **Structure Decision**: một package duy nhất theo bố cục chuẩn của electron-vite. Ranh giới giữa lõi và

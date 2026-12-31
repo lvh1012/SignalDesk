@@ -240,13 +240,13 @@ trong lúc ứng dụng tắt. Quickstart kịch bản 5.
 
 **Purpose**: đo tiêu chí thành công và hoàn thiện
 
-- [ ] T098 [P] Đo SC-002 và SC-007 trong `tests/e2e/performance.spec.ts`: 20 nguồn cục bộ, giao diện phản hồi khi đang crawl và tóm tắt bằng LLM giả với 50.000 bài có sẵn
-- [ ] T099 [P] Viết `tests/e2e/security.spec.ts`: mọi cửa sổ giữ cấu hình của Nguyên tắc II, feed và trang chứa script không chạy mã trong giao diện (FR-039)
-- [ ] T100 [P] Viết `tests/manual/measure-quality.ts` đo SC-004, SC-006, SC-009 trên 50 bài thật từ ít nhất 10 trang, kèm token và chi phí thực tế
-- [ ] T101 [P] Viết `README.md`: cài đặt, cấu hình LLM, crawl nền, giới hạn của việc lấy toàn văn, cảnh báo SmartScreen và điều khoản khi dùng Claude Code
+- [X] T098 [P] Đo SC-002 và SC-007 trong `tests/e2e/performance.spec.ts`: 20 nguồn cục bộ, giao diện phản hồi khi đang crawl và tóm tắt bằng LLM giả với 50.000 bài có sẵn
+- [X] T099 [P] Viết `tests/e2e/security.spec.ts`: mọi cửa sổ giữ cấu hình của Nguyên tắc II, feed và trang chứa script không chạy mã trong giao diện (FR-039)
+- [X] T100 [P] Viết `tests/manual/measure-quality.ts` đo SC-004, SC-006, SC-009 trên 50 bài thật từ ít nhất 10 trang, kèm token và chi phí thực tế
+- [X] T101 [P] Viết `README.md`: cài đặt, cấu hình LLM, crawl nền, giới hạn của việc lấy toàn văn, cảnh báo SmartScreen và điều khoản khi dùng Claude Code
 - [ ] T102 Chạy T100 với API key thật sau khi người dùng đồng ý chi phí; ghi kết quả vào `specs/001-rss-news-digest/validation.md` và cập nhật ước tính chi phí trong `specs/001-rss-news-digest/research.md`
 - [ ] T103 🪟 Chạy toàn bộ quickstart.md trên Windows 11 từ bộ cài sạch, gồm SC-001 và SC-010; ghi kết quả vào `specs/001-rss-news-digest/validation.md`
-- [ ] T104 Xóa thư mục `spikes/` sau khi kết quả đã nằm trong `specs/001-rss-news-digest/research.md`
+- [X] T104 Xóa thư mục `spikes/` sau khi kết quả đã nằm trong `specs/001-rss-news-digest/research.md`
 
 ---
 

@@ -98,7 +98,8 @@ function atomItem(entry: Node, feedUrl: string): FeedItem {
   }
 }
 
-// shortcut: đọc feed ngay trên main thread; chuyển sang worker nếu T098 đo thấy giao diện bị đứng.
+// shortcut: đọc feed ngay trên main thread; đo với 20 feed × 200 mục thì giao diện vẫn dưới 1 giây
+// (tests/e2e/performance.spec.ts). Chuyển sang worker nếu feed lớn hơn nhiều làm giao diện đứng.
 export function parseFeed(xml: string, feedUrl: string): Feed {
   let document: Node
   try {

@@ -44,3 +44,28 @@ SC-008 chưa đạt trọn vẹn cho tới khi chạy thêm phương thức API 
 
 **Chưa chạy (T097)**: cài bằng bộ cài, chờ task tự nổ khi ứng dụng đã thoát, mở ứng dụng khi crawl nền đang chạy,
 ngủ máy rồi đánh thức, gỡ ứng dụng và cập nhật đè (script `build/installer.nsh`), giải mã API key trong bản đóng gói.
+
+## SC-002 và SC-007: tốc độ (2026-12-31)
+
+`tests/e2e/performance.spec.ts`, chạy trong `npm run test:e2e`: server cục bộ, LLM giả, 50.000 bài có sẵn. Hai lần
+chạy cho kết quả:
+
+| Tiêu chí | Đo được | Ngưỡng |
+|---|---|---|
+| SC-002: crawl 20 nguồn × 200 bài, mỗi feed trả chậm 2 giây | 10,4 và 10,8 giây | 60 giây |
+| SC-007: thao tác lâu nhất khi đang crawl và tóm tắt | 380 và 283 ms | 1 giây |
+
+## SC-009: lấy toàn văn (2026-12-31)
+
+`node tests/manual/measure-quality.ts rss.json`, không gọi LLM (`rss.json` là danh sách nguồn trên máy thử, không
+nằm trong repo). **Đạt: 48/50 bài (96%) từ 31 trang**, ngưỡng 85%. Hai bài không lấy được: tuituhoc.com (chặn tải)
+và một video YouTube (không có bài viết).
+
+Vế "0 trang chặn hoặc trang lỗi bị coi là bài viết" mới được kiểm tra bằng cách lướt 100 ký tự đầu của từng bài:
+không thấy trường hợp nào.
+
+## SC-004 và SC-006: chất lượng tin ngắn
+
+**Chưa chạy (T102)**: cần API key và đồng ý chi phí.
+`SIGNALDESK_TEST_API_KEY=<key> node tests/manual/measure-quality.ts rss.json` (sau `npm run build`). Script mới
+được thử với server giả.
