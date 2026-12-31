@@ -29,6 +29,8 @@ export function SummaryBar({
   const [status, setStatus] = useState<SummaryStatus | null>(null)
   const [pending, setPending] = useState(0)
   const [configured, setConfigured] = useState(true)
+  /** Phương thức không cần API key, gợi ý khi phương thức đang dùng API key hết credit. */
+  const [alternative, setAlternative] = useState<string | null>(null)
   /** Số bài đang chờ người dùng xác nhận gửi đi. */
   const [confirming, setConfirming] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -54,7 +56,15 @@ export function SummaryBar({
   }, [version, report])
 
   useEffect(() => {
-    unwrap(api.settings.get()).then((settings) => setConfigured(!!settings['llm.method']), report)
+    Promise.all([unwrap(api.settings.get()), unwrap(api.llm.listMethods())]).then(
+      ([settings, methods]) => {
+        const current = methods.find((method) => method.id === settings['llm.method'])
+        const other = methods.find((method) => !method.usesApiKey)
+        setConfigured(!!settings['llm.method'])
+        setAlternative(current?.usesApiKey ? (other?.displayName ?? null) : null)
+      },
+      report,
+    )
   }, [report])
 
   async function confirm(confirmedCount: number) {
@@ -72,7 +82,7 @@ export function SummaryBar({
         <p className="muted">
           Chưa cấu hình LLM.{' '}
           <button type="button" className="link" onClick={onShowSettings}>
-            Nhập API key
+            Chọn phương thức
           </button>
         </p>
       )}
@@ -118,6 +128,16 @@ export function SummaryBar({
       {!current && status?.stopReason && status.stopReason !== 'not_configured' && (
         <p className="error-text" role="alert">
           {STOP_MESSAGES[status.stopReason]}
+          {status.stopReason === 'billing' && alternative && (
+            <>
+              {' '}
+              Bạn có thể chuyển sang {alternative} ở{' '}
+              <button type="button" className="link" onClick={onShowSettings}>
+                Cài đặt
+              </button>
+              .
+            </>
+          )}
         </p>
       )}
       {status?.stopReason === 'not_configured' && configured && (

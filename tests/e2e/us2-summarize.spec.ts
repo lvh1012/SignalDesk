@@ -15,6 +15,7 @@ import { BRIEF_OUTPUT, sseMessage } from '../fixtures/sse'
 
 const root = resolve(import.meta.dirname, '../..')
 const KEY = 'sk-ant-test-e2e-0000-good'
+const BROKE_KEY = 'sk-ant-test-e2e-0000-broke'
 const PARAGRAPH = 'Đoạn văn của bài viết dùng để kiểm tra việc trích toàn văn từ trang gốc. '.repeat(4)
 const PARAGRAPHS = [PARAGRAPH, PARAGRAPH, PARAGRAPH]
 /** Đủ dài để tóm tắt được khi không lấy được toàn văn. */
@@ -26,6 +27,13 @@ let app: ElectronApplication
 let page: Page
 
 function fakeAnthropic({ headers, body }: FixtureRequest) {
+  if (headers.authorization === `Bearer ${BROKE_KEY}`) {
+    return {
+      status: 402,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'error', error: { type: 'billing_error', message: 'x' } }),
+    }
+  }
   if (headers.authorization !== `Bearer ${KEY}`) {
     return {
       status: 401,
@@ -179,6 +187,15 @@ test('nhập key, tóm tắt toàn văn, dự phòng, giới hạn, key sai và 
   await expect(rows.filter({ hasText: 'Lỗi' })).toHaveCount(0)
   await expect(rows.filter({ hasText: 'Đang tóm tắt' })).toHaveCount(0)
   await expect(summarizeAll).toBeEnabled()
+
+  // Hết credit thì gợi ý phương thức không cần API key, không tự chuyển (FR-028).
+  await saveKey(BROKE_KEY)
+  await show('Tin')
+  await summarizeAll.click()
+  await page.getByRole('button', { name: 'Tóm tắt 3 bài' }).click()
+  await expect(page.getByRole('alert')).toContainText('chuyển sang Claude Code', slow)
+  await show('Cài đặt')
+  await expect(page.getByLabel('Phương thức LLM')).toHaveValue('anthropic-api')
 
   await saveKey(KEY)
   await page.getByLabel('Model').selectOption({ label: 'Sonnet 5.6' })

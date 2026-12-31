@@ -5,6 +5,7 @@ import type { ArticleSession } from '../security/article-session'
 import { createBrowserContent } from './content-browser'
 import { createHttpContent } from './content-http'
 import { createAnthropicApiLlm } from './llm-anthropic-api'
+import { createClaudeCodeLlm } from './llm-claude-code'
 import { createRssSource, type Fetch } from './source-rss'
 
 export interface ConnectorDependencies {
@@ -19,7 +20,7 @@ export function registerConnectors(
   registry: ConnectorRegistry,
   { fetch, articleSession, getApiKey, anthropicBaseUrl }: ConnectorDependencies,
 ): void {
-  // US3 thêm `claude-code`; US5 thêm `windows-task`, chỉ trên Windows.
+  // US5 thêm `windows-task`, chỉ trên Windows.
   registry.register(createRssSource(fetch))
   registry.register(createHttpContent(articleSession))
   registry.register(createBrowserContent(articleSession))
@@ -31,4 +32,5 @@ export function registerConnectors(
       fetch: (input, init) => fetch(String(input), init),
     }),
   )
+  registry.register(createClaudeCodeLlm())
 }
